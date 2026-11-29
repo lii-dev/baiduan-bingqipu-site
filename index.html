@@ -1,0 +1,3668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b10">
+<meta name="description" content="百锻兵器谱 · 赛博国风锻兵博弈。选择武器胚子，掌握火候，锻出传说神兵。">
+<title>百锻兵器谱</title>
+<style>
+/* SECTION: tokens */
+:root{
+  --bg:#05080c; --panel:#0e1620; --panel2:#0a1119; --card:#121d27;
+  --ink:#e9f3f6; --muted:#8ba0ac; --dim:#5f7480;
+  --cyan:#2ff3d0; --red:#ff4d6a; --gold:#f5c451; --violet:#9b7bff; --blue:#4aa8ff;
+  --line:rgba(47,243,208,.22); --line2:rgba(245,196,81,.28);
+  --paper-noise:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%,rgba(47,243,208,.10),transparent 60%),
+    radial-gradient(800px 500px at 90% 100%,rgba(255,77,106,.09),transparent 60%),
+    linear-gradient(180deg,#070b10,#04070a);
+  color:var(--ink);
+  font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  font-size:15px;line-height:1.6;min-height:100vh;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(47,243,208,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(47,243,208,.05) 1px,transparent 1px);
+  background-size:34px 34px;opacity:.55
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+input{font-family:inherit}
+
+/* SECTION: layout */
+#app{
+  position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:100vh;
+  background:linear-gradient(180deg,#0b1219,#080d13 60%,#0a1017);
+  border-left:1px solid var(--line);border-right:1px solid var(--line);
+  box-shadow:0 0 40px rgba(47,243,208,.10),0 0 90px rgba(0,0,0,.6);
+  overflow:hidden
+}
+#app::after{
+  content:"";position:absolute;inset:0;pointer-events:none;background:var(--paper-noise);
+  mix-blend-mode:overlay;opacity:.7
+}
+.screen{display:none;padding:16px 16px calc(34px + env(safe-area-inset-bottom));position:relative;z-index:2}
+.screen.active{display:block}
+.scan{
+  position:absolute;left:0;right:0;height:70px;pointer-events:none;z-index:3;
+  background:linear-gradient(180deg,transparent,rgba(47,243,208,.055),transparent);
+  animation:scanDown 7s linear infinite
+}
+@keyframes scanDown{0%{top:-80px}100%{top:100%}}
+
+/* SECTION: title */
+.title-wrap{padding-top:30px;text-align:center}
+.seal{
+  display:inline-block;border:1px solid var(--red);color:var(--red);
+  padding:5px 12px;font-size:12px;letter-spacing:5px;border-radius:2px;
+  box-shadow:0 0 14px rgba(255,77,106,.35),inset 0 0 12px rgba(255,77,106,.12);
+  transform:rotate(-2deg)
+}
+h1{
+  font-size:40px;letter-spacing:9px;margin:18px 0 6px;font-weight:700;
+  background:linear-gradient(180deg,#fff8e0,var(--gold) 45%,#c9962c);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 26px rgba(245,196,81,.32);animation:flick 6s infinite
+}
+@keyframes flick{0%,96%,100%{opacity:1}97%{opacity:.72}98.5%{opacity:.9}}
+.tag-en{font-size:10px;letter-spacing:4px;color:var(--cyan);opacity:.75;margin:0 0 10px}
+.intro{color:var(--muted);font-size:12.5px;letter-spacing:.5px;margin:0 auto 4px;max-width:330px;line-height:1.9}
+.title-art{height:170px;display:flex;align-items:center;justify-content:center;margin:6px 0 2px;position:relative}
+.title-art svg{height:170px;width:210px;filter:drop-shadow(0 0 16px rgba(47,243,208,.25))}
+.ink-rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:14px 0}
+.record{font-size:12px;color:var(--muted);margin:12px 0 0;line-height:2}
+.record b{color:var(--gold);font-weight:600}
+
+/* SECTION: buttons */
+.btn{
+  border:1px solid var(--line);background:linear-gradient(180deg,#16222c,#101a23);
+  color:var(--ink);border-radius:4px;padding:12px 10px;font-size:16px;letter-spacing:3px;
+  width:100%;margin-top:10px;min-height:50px;position:relative;overflow:hidden;
+  transition:transform .12s,box-shadow .2s,background .2s,border-color .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;text-align:center
+}
+.btn::before{
+  content:"";position:absolute;left:0;top:0;width:3px;height:100%;
+  background:var(--cyan);opacity:.55
+}
+.btn::after{
+  content:"";position:absolute;right:6px;top:6px;width:10px;height:10px;
+  border-top:1px solid var(--line2);border-right:1px solid var(--line2);opacity:.8
+}
+.btn:active{transform:scale(.975)}
+.btn.primary{
+  background:linear-gradient(180deg,#2a1620,#1c0f16);border-color:rgba(255,77,106,.5);
+  color:#ffe9ee;box-shadow:0 0 18px rgba(255,77,106,.18)
+}
+.btn.primary::before{background:var(--red)}
+.btn.gold{background:linear-gradient(180deg,#2b2413,#1d180d);border-color:rgba(245,196,81,.45);color:#fff3d6}
+.btn.gold::before{background:var(--gold)}
+.btn.cyan{background:linear-gradient(180deg,#12262a,#0d1c20);border-color:rgba(47,243,208,.4);color:#e2fffa}
+.btn.small{width:auto;padding:9px 8px;font-size:13px;margin:0;letter-spacing:1px;min-height:44px;flex:1 1 auto}
+.btn.small::after{display:none}
+.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.btn.ready{border-color:rgba(47,243,208,.75);box-shadow:0 0 22px rgba(47,243,208,.28)}
+.btn.warnpulse{animation:warnPulse 1.5s ease-in-out infinite;border-color:rgba(255,77,106,.7)}
+@keyframes warnPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,77,106,0)}50%{box-shadow:0 0 0 6px rgba(255,77,106,.16)}}
+.warn-tag{
+  display:block;width:100%;font-size:11px;letter-spacing:0;color:#0b0f14;
+  background:var(--red);border-radius:3px;padding:2px 6px;margin-top:5px
+}
+.ok-tag{
+  display:block;width:100%;font-size:11px;letter-spacing:0;color:#062018;
+  background:var(--cyan);border-radius:3px;padding:2px 6px;margin-top:5px
+}
+.hammer-btn{
+  width:100%;margin-top:12px;min-height:74px;border-radius:6px;border:1px solid rgba(245,196,81,.5);
+  background:linear-gradient(180deg,#3a2a12,#241a0c);color:#fff3d6;
+  font-size:24px;letter-spacing:10px;position:relative;overflow:hidden;
+  box-shadow:0 0 24px rgba(245,196,81,.18),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .09s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px
+}
+.hammer-btn .hb-sub{font-size:11px;letter-spacing:2px;color:rgba(255,243,214,.7)}
+.hammer-btn:active{transform:scale(.96)}
+.hammer-btn:disabled{opacity:.35;box-shadow:none}
+.hammer-btn.hot{border-color:rgba(255,77,106,.7);box-shadow:0 0 26px rgba(255,77,106,.28)}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row .btn{margin:0;flex:1 1 30%;min-width:0}
+
+/* SECTION: hud & order */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px 10px;
+  font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px
+}
+.topbar .cell{display:flex;align-items:center;gap:4px;min-width:0}
+.topbar b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.topbar svg{width:15px;height:15px;flex:0 0 auto}
+.game-tabs{
+  display:flex;gap:2px;margin:8px 0 0;border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:26;background:linear-gradient(180deg,#0b1219,#0a1017);
+  overflow-x:auto;scrollbar-width:none
+}
+.game-tabs::-webkit-scrollbar{display:none}
+.gtab{
+  flex:1 0 auto;min-width:46px;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--dim);font-family:inherit;font-size:10.5px;letter-spacing:1px;
+  padding:8px 0 9px;transition:color .2s,border-color .2s;white-space:nowrap
+}
+.gtab.active{color:var(--gold);border-bottom-color:var(--gold);text-shadow:0 0 12px rgba(245,196,81,.35)}
+.gpage{display:none;padding-top:10px}
+.gpage.active{display:block}
+.page-head{margin:2px 0 12px}
+.page-head h2{font-size:20px;margin:0 0 5px;letter-spacing:4px;color:var(--gold)}
+.page-head p{font-size:11.5px;color:var(--muted);line-height:1.7;margin:0}
+.row.single .btn{flex:1 1 100%}
+.storage-card{
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  border:1px solid rgba(255,77,106,.22);border-radius:4px;padding:9px 10px;margin-bottom:8px;
+  background:linear-gradient(180deg,#1a1519,#101419)
+}
+.storage-name{font-size:13px;color:var(--ink);letter-spacing:.5px}
+.storage-sub{font-size:10.5px;color:var(--muted);margin-top:3px}
+.storage-card .btn{flex:0 0 auto;min-width:64px}
+#btn-salvage-all{margin-top:4px}
+.forge-kit{
+  margin-top:10px;border:1px solid var(--line);border-radius:6px;
+  background:linear-gradient(180deg,#0d161e,#0a1118);overflow:hidden
+}
+.kit-tabs{display:flex;border-bottom:1px solid rgba(139,160,172,.16)}
+.kit-tab{
+  flex:1;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--dim);font-family:inherit;font-size:11.5px;letter-spacing:1.5px;
+  padding:8px 4px;transition:color .2s,border-color .2s
+}
+.kit-tab.active{color:var(--gold);border-bottom-color:rgba(245,196,81,.65)}
+.kit-tab b{color:var(--gold);font-weight:600;font-size:10.5px;margin-left:2px}
+.kit-pane{display:none;padding:2px 10px 10px}
+.kit-pane.active{display:block}
+.kit-pane .sec-title{margin-top:9px}
+.forge-actions{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:30;
+  width:100%;max-width:460px;margin:0;padding:8px 16px calc(6px + env(safe-area-inset-bottom));
+  display:flex;align-items:stretch;gap:8px;
+  background:linear-gradient(180deg,rgba(8,13,19,.78),rgba(8,13,19,.99) 36%);
+  border-top:1px solid rgba(139,160,172,.18);backdrop-filter:blur(7px)
+}
+.forge-actions .hammer-btn{
+  flex:1.5;width:auto;min-height:60px;margin:0;font-size:22px;letter-spacing:5px
+}
+.forge-actions .row.single{flex:1;margin:0}
+.forge-actions .row .btn{width:100%;min-height:60px;padding:8px 6px;font-size:14px}
+.forge-actions .ok-tag{
+  position:absolute;right:5px;top:5px;width:auto;margin:0;padding:1px 4px;font-size:9px
+}
+
+#page-forge{padding-bottom:94px}
+.order{
+  margin-top:10px;background:linear-gradient(180deg,var(--card),#0d161e);
+  border:1px solid var(--line);border-radius:6px;padding:9px 12px;position:relative;overflow:hidden
+}
+.order::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);opacity:.7}
+.order-head{display:flex;justify-content:space-between;font-size:13px;gap:8px;flex-wrap:wrap;align-items:baseline}
+.order-head b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+.order-client{font-size:11px;color:var(--cyan);letter-spacing:1px;margin-top:3px}
+.order-sub{font-size:11.5px;color:var(--muted);margin-top:7px;line-height:1.7}
+.order-sub b{color:var(--cyan);font-weight:600}
+.bar{height:8px;background:#16232c;border-radius:2px;overflow:hidden;margin-top:9px;border:1px solid rgba(255,255,255,.05)}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6a1c,var(--gold));transition:width .7s cubic-bezier(.22,1,.36,1)}
+.bar>i.ok{background:linear-gradient(90deg,#1a8f78,var(--cyan))}
+.fuel .bar>i{background:linear-gradient(90deg,#8f2436,var(--red))}
+
+/* SECTION: stage */
+.stage{
+  margin-top:10px;height:270px;border:1px solid var(--line);border-radius:6px;
+  background:
+    radial-gradient(circle at 50% 78%,rgba(255,120,40,.16),transparent 62%),
+    radial-gradient(circle at 50% 30%,rgba(47,243,208,.07),transparent 70%),
+    linear-gradient(180deg,#0b141c,#070c11);
+  position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden
+}
+.stage .grid-bg{
+  position:absolute;inset:0;opacity:.35;
+  background-image:linear-gradient(rgba(47,243,208,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(47,243,208,.09) 1px,transparent 1px);
+  background-size:26px 26px;mask-image:radial-gradient(circle at 50% 60%,#000 30%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 60%,#000 30%,transparent 78%)
+}
+.stage .art{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;will-change:transform}
+.stage svg.wsvg{height:248px;width:210px}
+.stage.hit .art{animation:shake .5s ease}
+.stage.hit.bad .art{animation:shakeBad .78s ease}
+.stage.fury{border-color:rgba(47,243,208,.55);box-shadow:inset 0 0 46px rgba(47,243,208,.12)}
+.stage.fury .art svg{filter:drop-shadow(0 0 26px rgba(47,243,208,.55))}
+.stage.tier3{box-shadow:inset 0 0 44px rgba(245,196,81,.08)}
+.stage.tier4{
+  border-color:rgba(245,196,81,.5);
+  box-shadow:inset 0 0 70px rgba(245,196,81,.10),inset 0 0 130px rgba(47,243,208,.07)
+}
+.stage.tier4 .grid-bg{opacity:.55}
+.stage.tier4 .art svg{filter:drop-shadow(0 0 20px rgba(245,196,81,.35))}
+.rhythm.fury{border-color:rgba(245,196,81,.7);box-shadow:0 0 22px rgba(245,196,81,.18)}
+.rhythm.fury .rhythm-zone{box-shadow:0 0 18px rgba(245,196,81,.65),inset 0 0 12px rgba(245,196,81,.25)}
+.rhythm.fury #rhythm-state{color:var(--gold)}
+.stage.hit .art svg{filter:drop-shadow(0 0 20px rgba(255,196,81,.5))}
+@keyframes shake{0%{transform:rotate(0) scale(1)}22%{transform:rotate(-7deg) scale(.96)}52%{transform:rotate(5deg) scale(1.04)}100%{transform:rotate(0) scale(1)}}
+@keyframes shakeBad{0%{transform:rotate(0) scale(1)}16%{transform:rotate(-16deg) scale(.9)}38%{transform:rotate(11deg) scale(1.03)}66%{transform:rotate(-5deg) scale(.98)}100%{transform:rotate(0) scale(1)}}
+.stage-hint{
+  position:absolute;left:0;right:0;bottom:9px;text-align:center;z-index:4;
+  font-size:11px;color:var(--muted);letter-spacing:1.5px
+}
+.stage-hint b{color:var(--cyan);font-weight:600}
+.combo{
+  position:absolute;left:12px;top:10px;z-index:4;font-size:11px;letter-spacing:1px;color:var(--gold);
+  border:1px solid var(--line2);border-radius:2px;padding:3px 8px;background:rgba(10,17,25,.7)
+}
+.hits-badge{
+  position:absolute;right:12px;top:10px;z-index:4;font-size:11px;letter-spacing:1px;color:var(--muted);
+  border:1px solid rgba(139,160,172,.3);border-radius:2px;padding:3px 8px;background:rgba(10,17,25,.7)
+}
+.ember{
+  position:absolute;bottom:16px;width:3px;height:3px;border-radius:50%;
+  background:#ff9a3c;box-shadow:0 0 6px #ff7a1f;opacity:0;z-index:1;
+  animation:emberRise 3.8s linear infinite
+}
+@keyframes emberRise{0%{opacity:0;transform:translateY(0) scale(.5)}16%{opacity:.9}100%{opacity:0;transform:translateY(-170px) scale(1.2)}}
+.spark{
+  position:absolute;left:50%;top:58%;width:5px;height:5px;border-radius:50%;z-index:5;
+  background:#ffd27a;box-shadow:0 0 8px #ff9a3c;pointer-events:none;
+  animation:sparkFly .9s ease-out forwards
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15)}
+}
+.ring{
+  position:absolute;left:50%;top:58%;z-index:4;pointer-events:none;
+  border:2px solid var(--cyan);border-radius:50%;transform:translate(-50%,-50%);
+  animation:ringOut .72s ease-out forwards
+}
+@keyframes ringOut{0%{width:16px;height:16px;opacity:.95}100%{width:300px;height:300px;opacity:0}}
+.flash{
+  position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:radial-gradient(circle at 50% 58%,rgba(255,255,255,.5),transparent 58%);
+  animation:flashOut .42s ease-out forwards
+}
+@keyframes flashOut{0%{opacity:.85}100%{opacity:0}}
+.float{
+  position:absolute;left:50%;top:32%;transform:translateX(-50%);z-index:7;
+  font-size:23px;font-weight:700;pointer-events:none;white-space:nowrap;letter-spacing:1px;
+  max-width:88%;text-align:center;
+  text-shadow:0 0 14px currentColor,0 2px 0 rgba(0,0,0,.5);
+  animation:floatUp 1.85s ease-out forwards
+}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,16px) scale(.85)}16%{opacity:1;transform:translate(-50%,4px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-58px) scale(1)}}
+.float.small{font-size:14px;top:52%}
+.wsvg .sheen{animation:sheenMove 3.6s linear infinite}
+@keyframes sheenMove{0%{transform:translateY(250px)}100%{transform:translateY(-50px)}}
+.wsvg .pulse{animation:pulseRing 2.6s ease-in-out infinite}
+@keyframes pulseRing{0%,100%{opacity:.16}50%{opacity:.55}}
+.wsvg .hotglow{animation:hotGlow 1.7s ease-in-out infinite}
+@keyframes hotGlow{0%,100%{opacity:.6}50%{opacity:1}}
+.wsvg .orbit{transform-origin:120px 165px;animation:orbitSpin 9s linear infinite}
+@keyframes orbitSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.wsvg .flick2{animation:flick2 2.2s steps(2,end) infinite}
+@keyframes flick2{0%,100%{opacity:.9}50%{opacity:.45}}
+
+/* SECTION: weapon info */
+.weapon-info{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px;flex-wrap:nowrap}
+.weapon-info>div:first-child{flex:1 1 auto;min-width:0}
+.weapon-name{font-size:20px;letter-spacing:2px;display:block;font-weight:600}
+.weapon-lv{color:var(--gold);font-size:13px;display:block;margin-top:3px;letter-spacing:.5px;line-height:1.55}
+.weapon-lv em{font-style:normal;color:var(--cyan)}
+.weapon-lv .tier{
+  color:var(--cyan);border:1px solid rgba(47,243,208,.35);border-radius:2px;
+  padding:0 5px;font-size:11px;letter-spacing:2px;margin-right:2px
+}
+.weapon-value{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right;flex:0 0 auto;max-width:50%}
+.weapon-value b{
+  display:block;font-size:clamp(18px,5vw,22px);color:var(--gold);font-weight:700;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(245,196,81,.3)
+}
+.weapon-value.pop b{animation:pop .8s ease}
+@keyframes pop{0%{transform:scale(1)}32%{transform:scale(1.26);color:#fff}100%{transform:scale(1)}}
+
+/* SECTION: rhythm */
+.rhythm{
+  margin-top:12px;background:linear-gradient(180deg,var(--card),#0c141b);
+  border:1px solid var(--line);border-radius:6px;padding:9px 11px
+}
+.rhythm-head{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:7px}
+.rhythm-head b{color:var(--gold);font-weight:600}
+.rhythm-track{
+  position:relative;height:26px;border-radius:3px;overflow:hidden;
+  background:linear-gradient(90deg,#16232c,#1e3039,#16232c);
+  border:1px solid rgba(255,255,255,.06)
+}
+.rhythm-zone{
+  position:absolute;top:0;bottom:0;
+  background:linear-gradient(180deg,rgba(245,196,81,.5),rgba(245,196,81,.18));
+  border-left:1px solid var(--gold);border-right:1px solid var(--gold);
+  box-shadow:0 0 12px rgba(245,196,81,.35)
+}
+.rhythm-cursor{
+  position:absolute;top:-1px;bottom:-1px;width:3px;background:var(--cyan);
+  box-shadow:0 0 10px var(--cyan),0 0 20px rgba(47,243,208,.5);border-radius:2px
+}
+.rhythm-note{font-size:10.5px;color:var(--dim);margin-top:6px;letter-spacing:.5px}
+
+/* SECTION: probability */
+.prob{
+  margin-top:12px;background:linear-gradient(180deg,var(--card),#0c141b);
+  border:1px solid var(--line);border-radius:6px;padding:11px 12px
+}
+.prob-title{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:1.5px}
+.prob-title b{color:var(--cyan);font-weight:600}
+.prob-row{display:flex;height:26px;border-radius:3px;overflow:hidden;margin:10px 0 8px;font-size:11px;color:#08110f;background:#16232c}
+.prob-row>div{
+  display:flex;align-items:center;justify-content:center;min-width:0;flex-basis:0;
+  overflow:hidden;white-space:nowrap;font-weight:600;letter-spacing:.5px;
+  transition:flex-grow .4s ease,color .3s
+}
+.pbr{background:linear-gradient(180deg,#ff6b81,#c22f47);color:#2a0710}
+.pdm{background:linear-gradient(180deg,#ffb765,#c47d24);color:#2a1a05}
+.pke{background:linear-gradient(180deg,#9fb3bd,#6c818c);color:#0d1519}
+.psu{background:linear-gradient(180deg,#5fdc9a,#2a8f5c);color:#04200f}
+.pgr{background:linear-gradient(180deg,#ffe08a,#d9a12a);color:#2a1e02}
+.prob-legend{display:flex;flex-wrap:wrap;gap:4px 11px;font-size:11px;color:var(--muted)}
+.prob-legend span{display:flex;align-items:center;gap:4px;min-width:0;font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:1px;flex:0 0 auto}
+.prob-note{font-size:11px;color:var(--gold);margin-top:9px;line-height:1.7;letter-spacing:.3px}
+.fuel{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:11.5px;color:var(--muted);letter-spacing:1px}
+.fuel .bar{flex:1;margin:0;min-width:0}
+.fuel svg{width:14px;height:14px;flex:0 0 auto}
+.boon-card{
+  display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;color:var(--ink);
+  border:1px solid rgba(245,196,81,.36);background:linear-gradient(180deg,#1a2026,#101720);
+  border-radius:7px;padding:12px;margin-bottom:9px;position:relative;overflow:hidden;
+  transition:border-color .2s,transform .12s,box-shadow .2s
+}
+.boon-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--gold),transparent)
+}
+.boon-card:active{transform:scale(.985)}
+.boon-card .bc-ic{
+  width:42px;height:42px;flex:0 0 auto;border:1px solid rgba(245,196,81,.45);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;background:#0a1118;color:var(--gold)
+}
+.boon-card .bc-ic svg{width:26px;height:26px}
+.boon-card .bc-main{flex:1;min-width:0}
+.boon-card .bc-name{font-size:14.5px;letter-spacing:1.5px;color:var(--gold);font-weight:600}
+.boon-card .bc-desc{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+.boon-card .bc-stack{font-size:10px;color:var(--dim);letter-spacing:.5px;flex:0 0 auto;padding-top:2px}
+.boon-card .bc-pick{
+  position:absolute;right:10px;bottom:8px;font-size:10px;letter-spacing:2px;color:rgba(245,196,81,.65)
+}
+
+/* SECTION: items */
+.sec-title{
+  font-size:11.5px;color:var(--muted);letter-spacing:3px;margin:17px 0 9px;
+  padding-left:9px;border-left:2px solid var(--cyan);display:flex;align-items:center;gap:6px
+}
+.sec-title b{color:var(--ink);font-weight:600}
+.sec-title .cnt{color:var(--gold);letter-spacing:0;font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:flex;align-items:center;gap:6px;
+  border:1px solid rgba(139,160,172,.28);background:linear-gradient(180deg,#141f28,#0f1820);
+  border-radius:3px;padding:8px 11px;font-size:12.5px;min-height:42px;color:var(--ink);max-width:100%;
+  letter-spacing:.5px;transition:border-color .2s,box-shadow .2s
+}
+.chip svg{width:19px;height:19px;flex:0 0 auto}
+.chip.on{border-color:var(--line2);box-shadow:0 0 12px rgba(245,196,81,.14)}
+.chip.on svg{color:var(--gold)}
+.chip.passive{border-style:dashed;color:var(--muted)}
+.chip.passive svg{color:var(--muted)}
+.chip.locked{border-style:dashed;color:var(--muted);opacity:.72;flex-wrap:wrap}
+.chip.locked .lock{
+  font-size:9.5px;color:var(--red);border:1px solid rgba(255,77,106,.45);
+  border-radius:2px;padding:1px 4px;letter-spacing:1px
+}
+.chip.locked .buy{
+  font-size:9.5px;color:var(--cyan);border:1px solid rgba(47,243,208,.4);
+  border-radius:2px;padding:1px 5px;letter-spacing:1px
+}
+.chip:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.chip .num{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+.tip{font-size:12px;color:var(--muted);line-height:1.9;margin:6px 0 0}
+.tip b{color:var(--cyan);font-weight:600}
+.tip p{margin:0 0 10px}
+.log{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.75;min-height:54px}
+.log div{border-bottom:1px dashed rgba(139,160,172,.2);padding:4px 0;word-break:break-word}
+.log div:first-child{color:var(--ink)}
+
+/* SECTION: modal */
+.modal{position:fixed;inset:0;background:rgba(3,6,9,.78);display:flex;align-items:flex-end;justify-content:center;z-index:60}
+.modal-inner{
+  width:100%;max-width:460px;max-height:88vh;overflow-y:auto;
+  background:linear-gradient(180deg,#101a23,#0a1017);
+  border-top:1px solid var(--line);border-radius:14px 14px 0 0;
+  padding:20px 16px calc(28px + env(safe-area-inset-bottom));
+  box-shadow:0 -12px 40px rgba(0,0,0,.6)
+}
+.modal h2{font-size:20px;margin:0 0 5px;font-weight:700;letter-spacing:4px;color:var(--gold)}
+.modal .desc{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.85}
+.item{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border:1px solid rgba(139,160,172,.24);background:linear-gradient(180deg,#131e27,#0e171f);
+  border-radius:5px;padding:10px;margin-bottom:8px
+}
+.item .ic{width:38px;height:38px;flex:0 0 auto;border:1px solid var(--line);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;background:#0b141b;color:var(--gold)}
+.item .ic svg{width:24px;height:24px}
+.item-main{min-width:0;flex:1}
+.item-name{font-size:14px;letter-spacing:.5px}
+.item-name .own{color:var(--cyan);font-size:11px;margin-left:5px}
+.item-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-top:3px}
+.item-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.cost{font-size:11.5px;color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:3px}
+.cost svg{width:12px;height:12px}
+.codex-item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed rgba(139,160,172,.25);padding:11px 2px;font-size:13px}
+.codex-item .cx-l{min-width:0;display:flex;gap:9px;align-items:flex-start}
+.codex-item .cx-ic{width:32px;height:32px;flex:0 0 auto;border:1px solid var(--line);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;background:#0b141b}
+.codex-item .cx-ic svg{width:20px;height:20px;color:var(--cyan)}
+.codex-item .cx-note{display:block;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.6}
+.codex-item .cx-r{color:var(--muted);font-size:11.5px;text-align:right;flex:0 0 auto;line-height:1.7}
+.codex-item .cx-r b{color:var(--gold);font-weight:600}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:16px 0;flex-wrap:wrap;gap:12px}
+.stats div{font-size:11px;color:var(--muted);min-width:66px;letter-spacing:1px}
+.stats b{display:block;font-size:24px;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(255,77,106,.3)}
+.stats b.cy{color:var(--cyan);text-shadow:0 0 14px rgba(47,243,208,.3)}
+.stats b.go{color:var(--gold);text-shadow:0 0 14px rgba(245,196,81,.3)}
+.steps{margin:0;padding-left:20px;font-size:13px;line-height:2}
+.steps li{margin-bottom:6px}
+.steps b{color:var(--cyan);font-weight:600}
+.story-ops{margin:14px 0 16px}
+.story-ops .steps{padding-left:18px;line-height:1.9}
+.story-kicker{font-size:10px;letter-spacing:4px;color:var(--cyan);margin-bottom:7px}
+.story-dots{display:flex;gap:7px;justify-content:center;margin:15px 0 5px}
+.story-dot{width:20px;height:2px;border-radius:2px;background:rgba(139,160,172,.22)}
+.story-dot.done{background:rgba(245,196,81,.45)}
+.story-dot.active{background:var(--gold);box-shadow:0 0 8px rgba(245,196,81,.6)}
+#modal-story{
+  background:
+    radial-gradient(circle at 50% 28%,rgba(22,40,52,.98),rgba(2,5,8,.99) 68%),
+    #020508;
+  align-items:center;justify-content:center;padding:18px
+}
+#modal-story::before{
+  content:"百锻堂 · 序";position:absolute;left:0;right:0;top:11%;text-align:center;
+  font-family:serif;font-size:18px;letter-spacing:9px;color:rgba(245,196,81,.28)
+}
+#modal-story::after{
+  content:"一锤定富贵 · 再搏恐成灰";position:absolute;left:0;right:0;top:calc(11% + 34px);
+  text-align:center;font-size:10px;letter-spacing:3px;color:rgba(139,160,172,.45)
+}
+#modal-story .modal-inner{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(420px 180px at 85% -10%,rgba(245,196,81,.12),transparent 70%),
+    linear-gradient(180deg,#101c26,#070c11);
+  border-color:rgba(245,196,81,.32);
+  box-shadow:0 0 50px rgba(245,196,81,.1)
+}
+#modal-story .modal-inner::before{
+  content:"锻";position:absolute;right:-18px;top:-38px;font-family:serif;
+  font-size:190px;line-height:1;color:rgba(245,196,81,.035);pointer-events:none
+}
+#modal-story .modal-inner::after{
+  content:"";position:absolute;left:16px;top:16px;width:1px;height:44px;
+  background:linear-gradient(180deg,var(--gold),transparent);opacity:.6
+}
+#modal-story h2,#modal-story .story-kicker,#modal-story .desc,
+#modal-story .story-dots,#modal-story .story-ops,#modal-story .btn{position:relative;z-index:1}
+.rank-row{
+  display:flex;align-items:center;gap:10px;padding:10px 8px;margin-bottom:6px;
+  border:1px solid rgba(139,160,172,.2);border-radius:5px;background:linear-gradient(180deg,#131e27,#0e171f)
+}
+.rank-no{width:30px;text-align:center;font-size:15px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.rank-row.top1 .rank-no{color:var(--gold);text-shadow:0 0 12px rgba(245,196,81,.5)}
+.rank-row.top2 .rank-no{color:#cfe3ea}
+.rank-row.top3 .rank-no{color:#d99a5c}
+.rank-row.me{border-color:rgba(47,243,208,.55);box-shadow:0 0 14px rgba(47,243,208,.14)}
+.rank-main{flex:1;min-width:0}
+.rank-name{font-size:13.5px;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-sub{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+.rank-val{text-align:right;flex:0 0 auto}
+.rank-val b{display:block;font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+.rank-val span{font-size:10px;color:var(--muted)}
+.name-input{
+  width:100%;min-height:48px;font-size:16px;letter-spacing:1px;color:var(--ink);
+  background:#0b141b;border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin:6px 0 4px
+}
+.name-input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 12px rgba(47,243,208,.2)}
+.field-label{font-size:11.5px;color:var(--muted);letter-spacing:2px}
+.share-preview{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#070c11;margin-bottom:10px}
+.share-preview svg{display:block;width:100%;height:auto}
+
+#toast{
+  position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;
+  background:rgba(8,14,20,.95);border:1px solid var(--line);color:var(--ink);
+  font-size:12.5px;letter-spacing:.5px;padding:11px 16px;border-radius:4px;max-width:88vw;text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;box-shadow:0 0 20px rgba(47,243,208,.18);line-height:1.7
+}
+#toast.show{opacity:1}
+#feature-tip{
+  position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  z-index:55;width:calc(100% - 32px);max-width:410px;padding:11px 13px 12px;
+  background:linear-gradient(180deg,rgba(20,32,40,.98),rgba(8,14,20,.98));
+  border:1px solid rgba(245,196,81,.45);border-radius:6px;box-shadow:0 10px 36px rgba(0,0,0,.55),0 0 24px rgba(245,196,81,.1);
+  animation:tipIn .24s ease
+}
+@keyframes tipIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.ft-kicker{font-size:9px;letter-spacing:3px;color:var(--cyan);margin-bottom:3px}
+.ft-title{font-size:14px;letter-spacing:1px;color:var(--gold);font-weight:600;margin-bottom:4px}
+.ft-text{font-size:11.5px;line-height:1.7;color:var(--muted);margin-bottom:8px}
+#btn-tip-ok{width:100%;min-height:36px;font-size:13px;letter-spacing:2px}
+@media (max-width:340px){
+  h1{font-size:32px;letter-spacing:5px}
+  .btn{font-size:15px;letter-spacing:1px}
+  .hammer-btn{font-size:20px;letter-spacing:6px}
+}
+
+/* SECTION: polish */
+html{color-scheme:dark}
+body{overscroll-behavior-y:contain}
+#app{-webkit-user-select:none;user-select:none}
+.modal-inner,.tip,.intro,.log,.name-input{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
+.icon-btn{
+  width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#141f28,#0e171f);border:1px solid rgba(139,160,172,.28);
+  border-radius:4px;color:var(--muted);padding:0;flex:0 0 auto;
+  transition:color .2s,border-color .2s,transform .12s
+}
+.icon-btn svg{width:17px;height:17px}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn[aria-pressed="true"]{color:var(--dim);border-color:rgba(139,160,172,.16)}
+body.modal-open{overflow:hidden}
+.btn:focus-visible,.chip:focus-visible,.hammer-btn:focus-visible,
+.icon-btn:focus-visible,.name-input:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:2px
+}
+@supports (height:100dvh){
+  body{min-height:100dvh}
+  #app{min-height:100dvh}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important
+  }
+}
+@media (max-width:440px){
+  .topbar{gap:4px 6px;font-size:12px}
+  .hud-lbl{display:none}
+  #btn-sound{width:28px;height:28px}
+  #btn-sound svg{width:16px;height:16px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="scan"></div>
+
+  <!-- SECTION: title-screen -->
+  <section id="scr-title" class="screen active">
+    <div class="title-wrap">
+      <div class="seal">霓虹长安 · 百锻堂</div>
+      <h1>百锻兵器谱</h1>
+      <p class="tag-en">HUNDRED FORGE · CYBER GUOFENG</p>
+      <p class="intro">赛博国风锻兵博弈 · 一锤定富贵，再搏恐成灰。</p>
+      <div class="title-art" id="title-art"></div>
+      <div class="ink-rule"></div>
+      <button class="btn primary" id="btn-start">开炉锻兵</button>
+      <button class="btn cyan" id="btn-rank-title">霓虹兵器榜</button>
+      <button class="btn" id="btn-reset-title">重置存档</button>
+      <p class="record" id="title-record"></p>
+    </div>
+  </section>
+
+  <!-- SECTION: game-screen -->
+  <section id="scr-game" class="screen">
+    <div class="topbar">
+      <span class="cell" id="cell-day"></span>
+      <span class="cell" id="cell-coin"></span>
+      <span class="cell" id="cell-scrap"></span>
+      <span class="cell">违约 <b id="hud-fail">0</b>/3</span>
+      <button class="icon-btn" id="btn-home" type="button" aria-label="首页">首</button>
+      <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false" aria-label="音效开关">音</button>
+    </div>
+
+    <nav class="game-tabs" id="game-tabs">
+      <button class="gtab active" data-page="forge" type="button">锻打</button>
+      <button class="gtab" data-page="storage" type="button">仓库</button>
+      <button class="gtab" data-page="items" type="button">道具</button>
+      <button class="gtab" data-page="blanks" type="button">武器胚子</button>
+      <button class="gtab" data-page="codex" type="button">图鉴</button>
+      <button class="gtab" data-page="rank" type="button">榜单</button>
+      <button class="gtab" data-page="shop" type="button">坊市</button>
+    </nav>
+
+    <div class="gpage active" id="page-forge">
+      <div class="forge-kit" id="forge-kit">
+        <div class="kit-tabs">
+          <button class="kit-tab" data-kit="bag" type="button">随身</button>
+          <button class="kit-tab" data-kit="boons" type="button">本器铭文 <b id="kit-boon-count">0</b></button>
+          <button class="kit-tab" data-kit="log" type="button">炉边记事</button>
+        </div>
+        <div class="kit-pane" id="kit-bag">
+          <div class="sec-title">随身之物 <span class="cnt" id="forge-consum-hint"></span></div>
+          <div class="chips" id="forge-consumables"></div>
+          <div class="sec-title">锻坊遗物 <span class="cnt" id="forge-relic-count">0/8</span></div>
+          <div class="chips" id="forge-relics"></div>
+        </div>
+        <div class="kit-pane" id="kit-boons">
+          <div class="sec-title">本器铭文 <span class="cnt" id="boon-count">0</span></div>
+          <div class="chips" id="boons"></div>
+        </div>
+        <div class="kit-pane" id="kit-log">
+          <div class="sec-title">炉边记事 <span class="cnt">最近 5 条</span></div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+
+      <div class="order" id="order-card">
+        <div class="order-head">
+          <span id="order-label">今日委托</span>
+          <span>需值 <b id="order-target">320</b> 晶</span>
+        </div>
+        <div class="order-client" id="order-client"></div>
+        <div class="bar"><i id="order-bar"></i></div>
+        <div class="order-sub" id="order-sub"></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="grid-bg"></div>
+        <div class="combo hidden" id="combo-badge"></div>
+        <div class="hits-badge hidden" id="hits-badge"></div>
+        <div class="art" id="weapon-art"></div>
+        <div class="stage-hint" id="stage-hint"></div>
+      </div>
+
+      <div class="weapon-info">
+        <div>
+          <span class="weapon-name" id="weapon-name">未取武器胚子</span>
+          <span class="weapon-lv" id="weapon-lv"></span>
+        </div>
+        <div class="weapon-value" id="value-wrap">估值<b id="weapon-value">0</b></div>
+      </div>
+
+      <div class="rhythm" id="rhythm-panel">
+        <div class="rhythm-head">
+          <span>火候 · 约 3 秒一轮，入窗落锤得「精准」</span>
+          <span id="rhythm-state">待机</span>
+        </div>
+        <div class="rhythm-track" id="rhythm-track">
+          <div class="rhythm-zone" id="rhythm-zone"></div>
+          <div class="rhythm-cursor" id="rhythm-cursor"></div>
+        </div>
+        <div class="rhythm-note" id="rhythm-note">精准：额外 +1 级，本锤破坏减半</div>
+      </div>
+
+      <div class="prob" id="prob-panel">
+        <div class="prob-title"><span>下一锤签池</span><b id="prob-mode">真实签池</b></div>
+        <div class="prob-row" id="prob-row">
+          <div class="pbr" id="pb-br"></div>
+          <div class="pdm" id="pb-dm"></div>
+          <div class="pke" id="pb-ke"></div>
+          <div class="psu" id="pb-su"></div>
+          <div class="pgr" id="pb-gr"></div>
+        </div>
+        <div class="prob-legend" id="prob-legend"></div>
+        <div class="prob-note" id="prob-note"></div>
+      </div>
+
+      <div class="forge-actions">
+        <button class="hammer-btn" id="btn-hammer">落 锤<span class="hb-sub" id="hammer-sub">耗 1 炉火 · 空格键 / 点击</span></button>
+        <div class="row single">
+          <button class="btn" id="btn-deliver"><span id="deliver-label">交付委托</span><span class="ok-tag hidden" id="deliver-tag"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gpage" id="page-storage">
+      <div class="page-head"><h2>仓库</h2><p>碎掉的兵器会留在这里，可拆解成残铁。</p></div>
+      <div id="storage-list"></div>
+      <button class="btn gold" id="btn-salvage-all">全部拆解</button>
+    </div>
+
+    <div class="gpage" id="page-items">
+      <div class="page-head"><h2>道具</h2><p>随身之物与锻坊遗物。</p></div>
+      <div class="sec-title">随身之物 <span class="cnt" id="item-consum-hint"></span></div>
+      <div class="chips" id="item-consumables"></div>
+      <div class="sec-title">锻坊遗物 <span class="cnt" id="item-relic-count">0/8</span></div>
+      <div class="chips" id="item-relics"></div>
+    </div>
+
+    <div class="gpage" id="page-blanks">
+      <div class="page-head"><h2>武器胚子</h2><p>已解锁可直接取用；未解锁可花费晶币提前购买。</p></div>
+      <div class="chips" id="blanks"></div>
+    </div>
+
+    <div class="gpage" id="page-codex">
+      <div class="page-head"><h2>百锻兵器谱</h2><p>交付过的兵器留名；每把兵器有五个建模阶段。</p></div>
+      <div id="codex-list"></div>
+      <button class="btn" id="btn-codex-close">返回锻打</button>
+    </div>
+
+    <div class="gpage" id="page-shop">
+      <div class="page-head"><h2>坊市商人</h2><p id="shop-desc">晶币买消耗品，残铁换遗物。</p></div>
+      <div id="shop-list"></div>
+      <button class="btn" id="btn-shop-close">返回锻打</button>
+    </div>
+  </section>
+
+  <!-- SECTION: rank-screen -->
+  <section id="scr-rank" class="screen">
+    <div class="sec-title" style="margin-top:6px">霓虹兵器榜 <span class="cnt">前 100</span></div>
+    <p class="tip" style="margin-bottom:12px">每交付一把兵器即可上榜，按<b>单件兵器估值</b>排序。</p>
+    <div id="rank-list"></div>
+    <div class="sec-title">我的上榜</div>
+    <div id="rank-me"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn gold" id="btn-share">生成战报图</button>
+      <button class="btn" id="btn-rank-back">返回</button>
+    </div>
+  </section>
+
+  <!-- SECTION: modals -->
+  <div class="modal hidden" id="modal-story">
+    <div class="modal-inner">
+      <div class="story-kicker" id="story-kicker">序章 · 01</div>
+      <h2 id="story-title">霓虹长安</h2>
+      <div class="desc" id="story-text"></div>
+      <div class="stats" id="story-stats"></div>
+      <div class="story-dots" id="story-dots"></div>
+      <button class="btn primary" id="btn-story-next">继续</button>
+      <button class="btn" id="btn-story-skip">跳过序章</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-over">
+    <div class="modal-inner">
+      <h2 id="over-title">炉火熄灭</h2>
+      <div class="desc" id="over-desc"></div>
+      <div class="stats">
+        <div>坚持天数<b id="over-day">0</b></div>
+        <div>最高强化<b class="go" id="over-best">+0</b></div>
+        <div>累计估值<b class="cy" id="over-total">0</b></div>
+      </div>
+      <div class="stats">
+        <div>交付成功<b id="over-deliver">0</b></div>
+        <div>碎刀次数<b id="over-break">0</b></div>
+        <div>精准落锤<b class="go" id="over-precise">0</b></div>
+        <div>本器铭文<b class="cy" id="over-boons">0</b></div>
+      </div>
+      <p class="tip" style="margin:8px 0 12px">已交付的兵器已单独记入兵器榜。</p>
+      <div class="row">
+        <button class="btn primary" id="btn-again">再开一炉</button>
+        <button class="btn" id="btn-over-home">回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-confirm">
+    <div class="modal-inner">
+      <h2 id="confirm-title">请确认</h2>
+      <div class="desc" id="confirm-msg"></div>
+      <button class="btn primary" id="btn-confirm-ok">确定</button>
+      <button class="btn" id="btn-confirm-no">取消</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-rankname">
+    <div class="modal-inner">
+      <h2>兵器上榜</h2>
+      <div class="desc" id="rank-name-desc"></div>
+      <div class="stats" id="rank-name-stats"></div>
+      <div class="field-label">铁匠名号</div>
+      <input class="name-input" id="rank-name-input" maxlength="12" placeholder="无名铁匠">
+      <button class="btn gold" id="btn-rank-name-save">上榜</button>
+      <button class="btn" id="btn-rank-name-skip">暂不上榜</button>
+    </div>
+  </div>
+  <div class="modal hidden" id="modal-share" data-dismiss="1">
+    <div class="modal-inner">
+      <h2>战报图</h2>
+      <div class="desc">长按保存，或下载 / 系统分享。</div>
+      <div class="share-preview" id="share-preview"></div>
+      <button class="btn gold" id="btn-share-dl">下载图片</button>
+      <button class="btn cyan" id="btn-share-sys">系统分享</button>
+      <button class="btn" id="btn-share-copy">复制战报文案</button>
+      <button class="btn" id="btn-share-close">关闭</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="modal-boon">
+    <div class="modal-inner">
+      <h2>入神 · 本器铭文</h2>
+      <div class="desc">选择一道，只刻在当前兵器上。</div>
+      <div id="boon-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="feature-tip" class="hidden" role="status" aria-live="polite">
+  <div class="ft-kicker">操作提示</div>
+  <div class="ft-title" id="ft-title"></div>
+  <div class="ft-text" id="ft-text"></div>
+  <button class="btn small" id="btn-tip-ok" type="button">知道了</button>
+</div>
+
+<script>
+/* SECTION: data */
+const SAVE_KEY='baiduan_bingqipu_v3';
+const WEAPONS=[
+  {id:'tiepi',    name:'铁胚短刃',     base:50,    type:'shortblade',day:1, note:'废料重熔的粗胚，胜在手熟'},
+  {id:'bronze',   name:'青铜古剑',     base:120,   type:'bronze',    day:1, note:'铜锡八比，绿锈未除'},
+  {id:'goujian',  name:'越王勾践剑',   base:300,   type:'goujian',   day:2, note:'菱形暗格，千年不锈'},
+  {id:'huanshou', name:'环首刀',       base:800,   type:'dao',       day:3, note:'环首缠缑，骑战之利'},
+  {id:'tangdao',  name:'唐刀',         base:2000,  type:'tangdao',   day:4, note:'切刃如线，寒光逼人'},
+  {id:'longquan', name:'龙泉宝剑',     base:5000,  type:'longquan',  day:5, note:'七星嵌纹，龙吟出水'},
+  {id:'xuantie',  name:'玄铁重剑',     base:11000, type:'heavy',     day:7, note:'无锋却有势，一压断机甲骨'},
+  {id:'nihong',   name:'霓虹光刃',     base:24000, type:'cyber',     day:9, note:'等离子刃口，夜行坊市的传说'},
+  {id:'changqiang',name:'等离子长枪',  base:52000, type:'spear',     day:11,note:'三米弧光，挑翻一队义体'},
+  {id:'xuanyuan', name:'轩辕·星核剑',  base:120000,type:'xuanyuan',  day:13,note:'以星核为炉心，传说之器'},
+  {id:'chengying',name:'承影·量子刃',  base:320000,type:'hanjian',   day:15,note:'剑身隐于雨幕，只在断电时显形'},
+  {id:'duanyue',  name:'陌刀·断岳',    base:760000,type:'modao',     day:17,note:'一刀断岳，重工机甲也要让路'},
+  {id:'chixiao',  name:'偃月·赤霄',    base:1800000,type:'glaive',   day:19,note:'赤龙衔月，刀背嵌着旧朝火控'},
+  {id:'leiya',    name:'雷牙双戟',     base:4200000,type:'shuangji', day:21,note:'双戟交错，电弧在刃间跳成符箓'},
+  {id:'zhuque',   name:'朱雀浮游炮',   base:10000000,type:'drone',   day:23,note:'无需握持，刃随神念自行列阵'},
+  {id:'tianwen',  name:'天问·星槎',    base:24000000,type:'star',    day:25,note:'以星槎残骸重铸，问天之上还有几重天'}
+];
+const unlockPrice=w=>Math.max(50,Math.floor(w.base*1.6));
+const CONSUM={
+  rewind:{name:'悔恨的发条',desc:'撤销上一锤：碎刀也能复原兵器与炉火，并扣回已得残铁',price:60,active:true},
+  scale: {name:'裂开的龙鳞',desc:'自动抵挡下一次破坏，触发即消耗',price:90,active:false},
+  star:  {name:'冷却的星屑',desc:'入神进度 +3 锤（敲满 10 锤即入神）',price:80,active:true},
+  whet:  {name:'磨刀石',    desc:'下一次成功或大成功额外 +1 级，自动生效',price:70,active:false},
+  neon:  {name:'霓虹冷却剂',desc:'立刻为当前兵器补 6 点炉火',price:110,active:true},
+  anchor:{name:'定风珠',    desc:'下一锤破坏率归零，触发即消耗',price:150,active:false}
+};
+const RELICS={
+  corner:{name:'不倒基石',  desc:'每把兵器首次破坏转为维持',scrap:20,coin:0},
+  giant: {name:'巨人脊骨',  desc:'连续两次损伤后，破坏转为损伤',scrap:26,coin:0},
+  pearl: {name:'深海之珠',  desc:'损伤率 +6%；每次损伤叠一层伤痕，每层使估值 +15%',scrap:10,coin:400},
+  twin:  {name:'双生印',    desc:'交付时 20% 概率估值翻倍',scrap:16,coin:480},
+  weight:{name:'咬合砝码',  desc:'破坏率 −3%',scrap:12,coin:360},
+  seal:  {name:'败王玉玺',  desc:'每次损伤额外 +1 级',scrap:30,coin:0},
+  chip:  {name:'芯片残卷',  desc:'每锤 10% 概率额外 +1 级（古法与代码的杂交）',scrap:14,coin:300},
+  core:  {name:'炉心反应堆',desc:'炉火上限 +8，每把兵器更耐烧',scrap:22,coin:0}
+};
+
+const BOONS={
+  break:  {name:'破军铭文',desc:'破坏率 −4%',max:3,icon:'weight'},
+  greed:  {name:'贪狼铭文',desc:'交付晶币 +25%',max:3,icon:'coin'},
+  edge:   {name:'锋芒铭文',desc:'精准落锤额外 +1 级',max:2,icon:'whet'},
+  chrono: {name:'时轮铭文',desc:'火候窗口 +25%',max:3,icon:'day'},
+  furnace:{name:'炉心铭文',desc:'炉火上限 +5，并立即补满',max:3,icon:'fuel'},
+  great:  {name:'天工铭文',desc:'大成功率 +8%',max:3,icon:'star'},
+  star:   {name:'星髓铭文',desc:'兵器估值 +12%',max:3,icon:'star'},
+  echo:   {name:'回响铭文',desc:'入神持续 +2 锤',max:2,icon:'rewind'},
+  scrap:  {name:'残铁铭文',desc:'碎刀残铁 +50%',max:2,icon:'scrap'},
+  ward:   {name:'定风铭文',desc:'每锤 8% 概率将破坏转为维持',max:2,icon:'anchor'}
+};
+const CLIENTS=[
+  '长风镖局','赤眉义军','机甲武士 · 零','天南剑阁','暗卫司','坊市商会',
+  '玄音戏班','北境戍军','罗网情报站','九霄重工','漕帮水路堂','赛博道士 · 青云'
+];
+const CLIENT_WANT=[
+  '要一柄压得住场面的兵器','说义体的骨头比铁硬','指名要古法锻的刃口','只收有纹饰的精品',
+  '不要留名，只要够利','预算充足，越快越好','要能上台面的漂亮货','北境风雪，刃不能脆',
+  '消息说你需要晶币','重工订单，量大从优','水路潮湿，防锈为先','要用符纸包着的兵器'
+];
+const OUTS=['br','dm','ke','su','gr'];
+const OUT_NAME={br:'破坏',dm:'损伤',ke:'维持',su:'成功',gr:'大成功'};
+const OUT_COLOR={br:'#ff4d6a',dm:'#ffb765',ke:'#9fb3bd',su:'#5fdc9a',gr:'#f5c451'};
+const BREAK_LINES=[
+  '「铮——」刃口断作三截，火星溅了满袖，霓虹灯下像一场小雨。',
+  '刃身裂了。炉芯的蓝光晃了晃，你把碎铁扫进筐里——残铁仍是钱。',
+  '这一锤落偏了半寸。断刃入水，白汽冲天，糊住了半面墙的委托单。',
+  '钢声骤止。义体武士不会等你重锻，但商人会收你的残铁。',
+  '碎片弹在卷帘门上，叮当作响。碎刀不白碎，遗物还在铺子里等你。'
+];
+const PRECISE_LINES=['火候正好！','这一锤，稳','听声辨火，成了','铁在唱歌'];
+const STORY=[
+  {t:'雨夜 · 地下三层',x:'雨在霓虹里碎成一层红。你踩着积水走到卷帘门前，「百锻堂」的灯牌只剩最后两笔还亮着。'},
+  {t:'最后一格炉火',x:'祖传锻炉还温着，炉芯只剩一格能量。墙上挂着师父留下的最后一柄剑：没有开刃，也没有名字。'},
+  {t:'整座城都在等一把真刃',x:'义体武士在楼上走过，冲压线昼夜轰鸣。可镖局、义军、剑阁、暗卫司，仍把委托单塞进你的终端——他们要的不是流水线货。'},
+  {t:'三次违约',x:'债主的全息脸闪了闪：交不出够分量的兵器，就封炉。三次违约，百锻堂熄灯。你拉下护目镜，握住锤柄。'},
+  {t:'怎么打铁',x:'三步开炉。',ops:[
+    ['取武器胚子','点「武器胚子」选一把，入炉开锻。'],
+    ['落锤','火候进金窗时按「落锤」，耗 1 炉火。'],
+    ['交付','估值达到「需值」后点「交付委托」。']
+  ]}
+];
+const PALETTE={
+  shortblade:{blade:'#8d949c',dark:'#4d545b',edge:'#d5dbe1',guard:'#5a5348',gem:'#8b929a'},
+  bronze:    {blade:'#8fa279',dark:'#5a6a48',edge:'#d3dcbf',guard:'#7d6c52',gem:'#9a8742'},
+  goujian:   {blade:'#c9b578',dark:'#7a6836',edge:'#f2e7b6',guard:'#6f7f6a',gem:'#4e8f7d'},
+  dao:       {blade:'#a8a7a0',dark:'#66655f',edge:'#e4e2da',guard:'#5d5347',gem:'#8d7355'},
+  tangdao:   {blade:'#d2ccc0',dark:'#8b8578',edge:'#fbf7ec',guard:'#4e4033',gem:'#9a8742'},
+  longquan:  {blade:'#cfc2a0',dark:'#8d8464',edge:'#fdf6e2',guard:'#3f5a6b',gem:'#9fd0e8'},
+  heavy:     {blade:'#5f6a74',dark:'#2e353c',edge:'#a9b6c1',guard:'#3b3f45',gem:'#ff4d6a'},
+  cyber:     {blade:'#2ff3d0',dark:'#0e6f63',edge:'#c8fff5',guard:'#1a2a33',gem:'#ff4d6a'},
+  spear:     {blade:'#7fd8ff',dark:'#1d5f86',edge:'#e2f6ff',guard:'#2a3b45',gem:'#f5c451'},
+  xuanyuan:  {blade:'#f0cd7c',dark:'#a8791f',edge:'#fff8dc',guard:'#8a6a1c',gem:'#ffd76a'},
+  hanjian:   {blade:'#a8c4d8',dark:'#4f6f88',edge:'#eaf7ff',guard:'#2d3f4d',gem:'#66e0ff'},
+  modao:     {blade:'#6d7780',dark:'#333b42',edge:'#c8d4dc',guard:'#4a3a2a',gem:'#f0b35a'},
+  glaive:    {blade:'#e0604f',dark:'#7a241c',edge:'#ffd9a0',guard:'#3b2a22',gem:'#ffcf5a'},
+  shuangji:  {blade:'#9ff3ff',dark:'#237089',edge:'#f0ffff',guard:'#23394a',gem:'#c39bff'},
+  drone:     {blade:'#c9a6ff',dark:'#5a2f8f',edge:'#f6ecff',guard:'#2a2038',gem:'#2ff3d0'},
+  star:      {blade:'#f7e7b0',dark:'#b58a2e',edge:'#ffffff',guard:'#5a4a2a',gem:'#7fe8ff'}
+};
+
+const TIERS=[
+  {name:'粗胚',min:0,desc:'刚出炉的毛坯，连护手都只是铁片'},
+  {name:'精炼',min:3,desc:'火纹初成，刃口与柄制开始成形'},
+  {name:'名器',min:6,desc:'纹饰与法阵浮现，已能上台面'},
+  {name:'神兵',min:10,desc:'器灵苏醒，赛博构件与光晕共鸣'},
+  {name:'传说',min:15,desc:'器成之时，霓虹与古法一同低鸣'}
+];
+function tierOf(c){
+  const lv=c?c.level:0;
+  let n=0;
+  for(let i=0;i<TIERS.length;i++)if(lv>=TIERS[i].min)n=i;
+  return n;
+}
+
+/* SECTION: utils */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>Number(n||0).toLocaleString('zh-CN');
+const fmtC=n=>{
+  const v=Number(n)||0,a=Math.abs(v);
+  const trim=s=>s.replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1');
+  if(a>=1e12)return trim((v/1e12).toFixed(2))+'万亿';
+  if(a>=1e8)return trim((v/1e8).toFixed(2))+'亿';
+  if(a>=1e4)return trim((v/1e4).toFixed(1))+'万';
+  return fmt(v);
+};
+const fmtV=n=>Number(n)>=1e8?fmtC(n):fmt(n);
+const findW=id=>WEAPONS.find(w=>w.id===id)||WEAPONS[0];
+const has=k=>S.relics.indexOf(k)>=0;
+const boon=k=>(S.cur&&S.cur.boons&&S.cur.boons[k])||0;
+const boonCount=()=>{
+  if(!S.cur||!S.cur.boons)return 0;
+  return Object.keys(BOONS).reduce((n,k)=>n+(S.cur.boons[k]||0),0);
+};
+
+const _dom=new Map();
+function $(id){
+  let e=_dom.get(id);
+  if(e===undefined){e=document.getElementById(id);_dom.set(id,e);}
+  return e;
+}
+const REDUCED=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function clear(n){while(n&&n.firstChild)n.removeChild(n.firstChild);}
+function txt(tag,cls,text){
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  if(text!=null)e.textContent=text;
+  return e;
+}
+function scrollTop(){
+  try{window.scrollTo(0,0);}catch(e){}
+  try{if(document.documentElement)document.documentElement.scrollTop=0;}catch(e){}
+  try{if(document.body)document.body.scrollTop=0;}catch(e){}
+}
+
+/* SECTION: icons */
+const SVGNS='http://www.w3.org/2000/svg';
+function sv(tag,attrs){
+  const e=document.createElementNS(SVGNS,tag);
+  if(attrs)for(const k in attrs)e.setAttribute(k,String(attrs[k]));
+  return e;
+}
+const ICONS={
+  coin:[['circle',{cx:12,cy:12,r:8,fill:'none','stroke-width':1.6}],['path',{d:'M12 4 L15 12 L12 20 L9 12 Z',fill:'currentColor',opacity:.55}],['path',{d:'M8.5 9.5 L15.5 14.5 M15.5 9.5 L8.5 14.5',fill:'none','stroke-width':1.1}]],
+  scrap:[['path',{d:'M4 16 L8 8 L12 13 L15 6 L20 14 L17 19 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M9 15 L13 17',fill:'none','stroke-width':1.1}]],
+  fuel:[['path',{d:'M12 3 C15 7 18 9 18 13 a6 6 0 0 1 -12 0 C6 9 9 7 12 3 Z',fill:'none','stroke-width':1.5}],['path',{d:'M12 10 C13.6 12 14.5 13 14.5 15 a2.5 2.5 0 0 1 -5 0 C9.5 13 10.4 12 12 10 Z',fill:'currentColor',opacity:.6}]],
+  hammer:[['path',{d:'M5 19 L12 12',fill:'none','stroke-width':2.2,'stroke-linecap':'round'}],['path',{d:'M10 8 L16 4 L20 8 L16 12 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M13 7 L17 11',fill:'none','stroke-width':1.1}]],
+  day:[['rect',{x:4,y:5,width:16,height:15,rx:2,fill:'none','stroke-width':1.5}],['path',{d:'M4 10 L20 10 M9 3 L9 7 M15 3 L15 7',fill:'none','stroke-width':1.4}]],
+  clock:[['circle',{cx:12,cy:12,r:8,fill:'none','stroke-width':1.5}],['path',{d:'M12 7 L12 12 L15.5 14.2',fill:'none','stroke-width':1.5,'stroke-linecap':'round'}],['path',{d:'M12 4 L12 5.4 M12 18.6 L12 20',fill:'none','stroke-width':1.2}]],
+  rewind:[['circle',{cx:12,cy:12,r:7.5,fill:'none','stroke-width':1.5}],['path',{d:'M12 7.5 L12 12 L15 14',fill:'none','stroke-width':1.5,'stroke-linecap':'round'}],['path',{d:'M4.5 9 A8 8 0 0 1 8 4.6',fill:'none','stroke-width':1.4}],['path',{d:'M4 5.5 L4.8 9.2 L8.4 8',fill:'none','stroke-width':1.3}]],
+  scale:[['path',{d:'M12 4 C16 7 18 11 17 15 C15 19 9 19 7 15 C6 11 8 7 12 4 Z',fill:'none','stroke-width':1.5}],['path',{d:'M12 8 C14 10 15 12.5 14.5 15 C13 17 11 17 9.5 15 C9 12.5 10 10 12 8 Z',fill:'currentColor',opacity:.35}],['path',{d:'M9 11 L15 11',fill:'none','stroke-width':1}]],
+  star:[['path',{d:'M12 3 L14 10 L21 12 L14 14 L12 21 L10 14 L3 12 L10 10 Z',fill:'none','stroke-width':1.4,'stroke-linejoin':'round'}],['circle',{cx:12,cy:12,r:2,fill:'currentColor',opacity:.6}]],
+  whet:[['path',{d:'M3 15 L13 9 L21 12 L11 18 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M6 14 L14 10',fill:'none','stroke-width':1}],['path',{d:'M15 5 L19 4 L20 7',fill:'none','stroke-width':1.3}]],
+  neon:[['path',{d:'M9 3 L15 3 L14 9 L17 13 L17 19 A2 2 0 0 1 15 21 L9 21 A2 2 0 0 1 7 19 L7 13 L10 9 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M7 15 L17 15',fill:'none','stroke-width':1.2}],['path',{d:'M12 17 L12 19.5 M10 18 L14 18',fill:'none','stroke-width':1.1}]],
+  anchor:[['circle',{cx:12,cy:13,r:6,fill:'none','stroke-width':1.5}],['circle',{cx:12,cy:13,r:2,fill:'currentColor',opacity:.55}],['path',{d:'M12 3 L12 7 M4 13 L8 13 M16 13 L20 13',fill:'none','stroke-width':1.4}]],
+  corner:[['path',{d:'M4 18 L20 18 L18 12 L6 12 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M7 12 L7 7 L17 7 L17 12',fill:'none','stroke-width':1.4}],['path',{d:'M10 15 L14 15',fill:'none','stroke-width':1.1}]],
+  giant:[['path',{d:'M12 3 L12 21',fill:'none','stroke-width':1.6}],['path',{d:'M8 6 L16 6 M7.5 10 L16.5 10 M8 14 L16 14 M8.5 18 L15.5 18',fill:'none','stroke-width':1.4,'stroke-linecap':'round'}]],
+  pearl:[['circle',{cx:12,cy:12,r:6.5,fill:'none','stroke-width':1.5}],['circle',{cx:9.8,cy:9.8,r:1.6,fill:'currentColor',opacity:.7}],['path',{d:'M3 19 Q6 17 9 19 T15 19 T21 19',fill:'none','stroke-width':1.2}]],
+  twin:[['rect',{x:3.5,y:8,width:7,height:9,rx:1.5,fill:'none','stroke-width':1.4}],['rect',{x:13.5,y:7,width:7,height:9,rx:1.5,fill:'none','stroke-width':1.4}],['path',{d:'M6 11 L8 13 M16 10 L18 12',fill:'none','stroke-width':1.2}]],
+  weight:[['circle',{cx:12,cy:12,r:6,fill:'none','stroke-width':1.5}],['circle',{cx:12,cy:12,r:2.2,fill:'none','stroke-width':1.3}],['path',{d:'M12 3 L12 6 M12 18 L12 21 M3 12 L6 12 M18 12 L21 12 M5.6 5.6 L7.8 7.8 M16.2 16.2 L18.4 18.4 M18.4 5.6 L16.2 7.8 M7.8 16.2 L5.6 18.4',fill:'none','stroke-width':1.2}]],
+  seal:[['path',{d:'M7 20 L17 20 L17 16 L7 16 Z',fill:'none','stroke-width':1.5}],['path',{d:'M9 16 L9 11 A3 3 0 0 1 15 11 L15 16',fill:'none','stroke-width':1.5}],['path',{d:'M10 8 L14 8 M12 5 L12 8',fill:'none','stroke-width':1.2}]],
+  chip:[['rect',{x:6.5,y:6.5,width:11,height:11,rx:1.5,fill:'none','stroke-width':1.5}],['rect',{x:10,y:10,width:4,height:4,fill:'currentColor',opacity:.6}],['path',{d:'M9 3.5 L9 6.5 M15 3.5 L15 6.5 M9 17.5 L9 20.5 M15 17.5 L15 20.5 M3.5 9 L6.5 9 M3.5 15 L6.5 15 M17.5 9 L20.5 9 M17.5 15 L20.5 15',fill:'none','stroke-width':1.2}]],
+  core:[['path',{d:'M12 3 L20 7.5 L20 16.5 L12 21 L4 16.5 L4 7.5 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['circle',{cx:12,cy:12,r:3.4,fill:'currentColor',opacity:.55}],['path',{d:'M12 3 L12 8.6 M20 7.5 L15 10.4 M20 16.5 L15 13.6 M12 21 L12 15.4 M4 16.5 L9 13.6 M4 7.5 L9 10.4',fill:'none','stroke-width':1}]],
+  rank:[['path',{d:'M7 4 L17 4 L17 9 A5 5 0 0 1 7 9 Z',fill:'none','stroke-width':1.5}],['path',{d:'M7 5.5 L4 6.5 L4 9 A3 3 0 0 0 7 11 M17 5.5 L20 6.5 L20 9 A3 3 0 0 1 17 11',fill:'none','stroke-width':1.3}],['path',{d:'M12 14 L12 18 M8.5 20 L15.5 20',fill:'none','stroke-width':1.5}]],
+  scroll:[['path',{d:'M5 4 L17 4 A2 2 0 0 1 19 6 L19 18 A2 2 0 0 1 17 20 L5 20 Z',fill:'none','stroke-width':1.5}],['path',{d:'M8 8 L16 8 M8 12 L16 12 M8 16 L13 16',fill:'none','stroke-width':1.2}]],
+  share:[['circle',{cx:18,cy:5.5,r:2.6,fill:'none','stroke-width':1.5}],['circle',{cx:6,cy:12,r:2.6,fill:'none','stroke-width':1.5}],['circle',{cx:18,cy:18.5,r:2.6,fill:'none','stroke-width':1.5}],['path',{d:'M8.4 10.8 L15.6 6.8 M8.4 13.2 L15.6 17.2',fill:'none','stroke-width':1.3}]],
+  shop:[['path',{d:'M4 8 L20 8 L18.5 20 L5.5 20 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M9 8 L9 5.5 A3 3 0 0 1 15 5.5 L15 8',fill:'none','stroke-width':1.4}],['path',{d:'M9.5 12 L14.5 12',fill:'none','stroke-width':1.2}]],
+  sound:[['path',{d:'M4 9 L8 9 L13 5 L13 19 L8 15 L4 15 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M16 8.5 A5 5 0 0 1 16 15.5 M18.5 6 A8.5 8.5 0 0 1 18.5 18',fill:'none','stroke-width':1.4}]],
+  home:[['path',{d:'M4 11 L12 4 L20 11',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M6.5 10 L6.5 20 L17.5 20 L17.5 10',fill:'none','stroke-width':1.5}],['path',{d:'M10 20 L10 14 L14 14 L14 20',fill:'none','stroke-width':1.4}]],
+  mute:[['path',{d:'M4 9 L8 9 L13 5 L13 19 L8 15 L4 15 Z',fill:'none','stroke-width':1.5,'stroke-linejoin':'round'}],['path',{d:'M16.5 9.5 L21 14.5 M21 9.5 L16.5 14.5',fill:'none','stroke-width':1.5}]]
+};
+function icon(name,cls){
+  const g=sv('svg',{viewBox:'0 0 24 24','class':cls||'','fill':'none',stroke:'currentColor','stroke-linecap':'round','stroke-linejoin':'round'});
+  const defs=ICONS[name]||ICONS.coin;
+  for(let i=0;i<defs.length;i++){
+    const it=defs[i];
+    const attrs=Object.assign({},it[1]);
+    if(attrs['stroke-width']===undefined&&attrs.fill!=='currentColor')attrs['stroke-width']=1.5;
+    if(attrs.fill==='none')delete attrs.fill;
+    if(attrs.fill==='currentColor'){attrs.fill='currentColor';attrs.stroke='none';}
+    g.appendChild(sv(it[0],attrs));
+  }
+  return g;
+}
+
+/* SECTION: state */
+function newState(){
+  return {
+    v:3,day:1,coins:150,scrap:0,fail:0,fuel:30,
+    cur:null,snap:null,
+    consum:{rewind:0,scale:0,star:0,whet:0,neon:0,anchor:0},
+    relics:[],unlocked:['tiepi','bronze'],codex:{},storage:[],
+    best:0,total:0,delivered:0,breaks:0,totalHits:0,preciseHits:0,hadSuccess:false,
+    log:[],sound:true,tut:false,story:false,over:false,
+    ranks:[],name:'',lastRun:null
+  };
+}
+function loadState(){
+  const base=newState();
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw)return base;
+    const d=JSON.parse(raw);
+    if(!d||typeof d!=='object')return base;
+    if(d.demo)return base;
+    const s=Object.assign(base,d);
+    const int=(v,a,b)=>{const n=Math.floor(Number(v));return isFinite(n)?Math.max(a,Math.min(b,n)):a;};
+    const big=Number.MAX_SAFE_INTEGER;
+    s.day=int(s.day,1,999);
+    s.coins=int(s.coins,0,big);
+    s.scrap=int(s.scrap,0,big);
+    s.fail=int(s.fail,0,3);
+    s.best=int(s.best,0,999);
+    s.total=int(s.total,0,big);
+    s.delivered=int(s.delivered,0,99999);
+    s.breaks=int(s.breaks,0,99999);
+    s.totalHits=int(s.totalHits,0,999999);
+    s.preciseHits=int(s.preciseHits,0,999999);
+    s.hadSuccess=!!s.hadSuccess;
+    s.sound=d.sound===undefined?true:!!d.sound;
+    s.tut=!!s.tut;s.story=!!s.story;s.over=!!s.over;
+    s.name=typeof s.name==='string'?s.name.slice(0,12):'';
+    const legacyBoons=(d.boons&&typeof d.boons==='object')?d.boons:{};
+    s.consum=Object.assign({},base.consum,d.consum||{});
+    Object.keys(s.consum).forEach(k=>{s.consum[k]=int(s.consum[k],0,999);});
+    s.codex=(d.codex&&typeof d.codex==='object')?d.codex:{};
+    Object.keys(s.codex).forEach(k=>{
+      if(!findW(k)){delete s.codex[k];return;}
+      s.codex[k]=int(s.codex[k],0,999);
+    });
+    if(!Array.isArray(s.relics))s.relics=[];
+    s.relics=s.relics.filter(k=>!!RELICS[k]);
+    if(!Array.isArray(s.unlocked)||!s.unlocked.length)s.unlocked=['tiepi','bronze'];
+    s.unlocked=s.unlocked.filter(id=>!!findW(id));
+    if(s.unlocked.indexOf('tiepi')<0)s.unlocked.unshift('tiepi');
+    if(!Array.isArray(s.log))s.log=[];
+    s.log=s.log.filter(x=>typeof x==='string').slice(0,5);
+    if(!Array.isArray(s.ranks))s.ranks=[];
+    s.ranks=s.ranks.filter(r=>r&&typeof r==='object'&&typeof r.name==='string'&&!r.demo).map(r=>{
+      r.name=r.name.slice(0,12);
+      r.day=int(r.day,1,999);
+      r.best=int(r.best,0,999);
+      r.total=int(r.total,0,big);
+      r.value=int(r.value!=null?r.value:r.total,0,big);
+      r.level=int(r.level!=null?r.level:r.best,0,999);
+      r.delivered=int(r.delivered,0,99999);
+      r.breaks=int(r.breaks,0,99999);
+      r.precise=int(r.precise,0,999999);
+      r.boons=int(r.boons,0,99);
+      r.weapon=typeof r.weapon==='string'?r.weapon.slice(0,40):'—';
+      r.weaponId=typeof r.weaponId==='string'?r.weaponId:'';
+      r.ts=Number(r.ts)||0;
+      r.id=r.id||('r'+r.ts+Math.floor(Math.random()*9999));
+      return r;
+    }).sort((a,b)=>(b.value||0)-(a.value||0)||(b.day||0)-(a.day||0)).slice(0,100);
+    if(s.cur&&(!s.cur.id||!findW(s.cur.id)))s.cur=null;
+    if(s.cur){
+      const c=s.cur;
+      c.level=int(c.level,0,999);
+      c.hits=int(c.hits,0,9999);
+      c.streak=int(c.streak,0,9);
+      c.dStreak=int(c.dStreak,0,99);
+      c.scars=int(c.scars,0,999);
+      c.fury=int(c.fury,0,20);
+      c.nextFury=int(c.nextFury,10,9999);
+      if(!c.nextFury||c.nextFury<10)c.nextFury=10;
+      c.cornerUsed=!!c.cornerUsed;
+      c.boons=(c.boons&&typeof c.boons==='object')?c.boons:Object.assign({},legacyBoons);
+      Object.keys(c.boons).forEach(k=>{
+        if(!BOONS[k]){delete c.boons[k];return;}
+        c.boons[k]=int(c.boons[k],0,BOONS[k].max);
+      });
+    }
+    delete s.boons;
+    
+    s.snap=null;
+    const cb=s.cur&&s.cur.boons?s.cur.boons:{};
+    const fmax=30+(s.relics.indexOf('core')>=0?8:0)+5*int(cb.furnace||0,0,3);
+    s.fuel=int(s.fuel,0,fmax);
+    delete s.time;
+    if(!Array.isArray(s.storage))s.storage=[];
+    s.storage=s.storage.filter(x=>x&&findW(x.id)).map(x=>({
+      id:x.id,level:int(x.level,0,99),scrap:int(x.scrap,0,9999999),
+      day:int(x.day,1,999),ts:Number(x.ts)||Date.now()
+    })).slice(0,40);
+    if(!s.lastRun||typeof s.lastRun!=='object')s.lastRun=null;
+    return s;
+  }catch(e){return base;}
+}
+let S=loadState();
+let shownValue=0,valueRaf=0,toastTimer=0,confirmCb=null;
+let lastFocus=null;
+let boonPending=false;
+let boonQueued=false;
+let rankFromGame=false;
+const PAGES={forge:1,storage:1,items:1,blanks:1,codex:1,shop:1};
+const TIP_KEY='baiduan_feature_tips_v1';
+let seenTips={};
+try{seenTips=JSON.parse(localStorage.getItem(TIP_KEY)||'{}')||{};}catch(e){seenTips={};}
+const tipQueue=[];const tipQueued={};let tipShowing=false;
+function saveTips(){try{localStorage.setItem(TIP_KEY,JSON.stringify(seenTips));}catch(e){}}
+function featureTip(key,title,text,ctx){
+  if(seenTips[key]||tipQueued[key])return;
+  tipQueued[key]=true;
+  tipQueue.push({key:key,title:title,text:text,ctx:ctx||''});
+  pumpTips();
+}
+function showNextTip(){
+  if(tipShowing||!tipQueue.length)return;
+  if(anyModal())return;
+  const gameOn=$('scr-game').classList.contains('active');
+  const rankOn=$('scr-rank').classList.contains('active');
+  if(!gameOn&&!rankOn)return;
+  const idx=tipQueue.findIndex(t=>{
+    if(!t.ctx)return true;
+    if(t.ctx==='rank')return rankOn;
+    if(t.ctx==='forge')return gameOn&&$('page-forge').classList.contains('active');
+    return gameOn&&$('page-'+t.ctx).classList.contains('active');
+  });
+  if(idx<0)return;
+  const t=tipQueue.splice(idx,1)[0];
+  tipShowing=true;
+  seenTips[t.key]=1;saveTips();
+  $('ft-title').textContent=t.title;
+  $('ft-text').textContent=t.text;
+  $('feature-tip').classList.remove('hidden');
+  if(t.ctx==='forge'||(!t.ctx&&gameOn&&$('page-forge').classList.contains('active')))pauseRhythm();
+}
+function pumpTips(){if(!tipShowing)showNextTip();}
+function closeTip(){
+  $('feature-tip').classList.add('hidden');
+  tipShowing=false;
+  syncRhythm();
+  setTimeout(pumpTips,180);
+}
+function hideTip(){
+  $('feature-tip').classList.add('hidden');
+  tipShowing=false;
+}
+const PAGE_TIPS={
+  storage:['仓库','碎掉的兵器会进入仓库。点「拆解」获得残铁，也可以全部拆解。'],
+  items:['道具','随身之物与锻坊遗物都在这里；锻造页顶部也有「随身」快捷入口。'],
+  blanks:['武器胚子','已解锁可直接取用；未解锁可花费晶币解锁。'],
+  codex:['图鉴','交付过的兵器会留名，并记录这把兵器达到过的最高强化。'],
+  shop:['坊市','晶币买消耗品，残铁换遗物；炉火耗尽时来这里补货。']
+};
+let rhythm={pos:0,dir:1,center:0.5,width:0.18,running:false,raf:0,last:0,speed:0.62,wasIn:null,label:null,hot:null};
+
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function log(t){S.log.unshift('第'+S.day+'日 · '+t);if(S.log.length>5)S.log=S.log.slice(0,5);}
+function fuelMax(){return 30+(has('core')?8:0)+5*boon('furnace');}
+
+function blank(id){return {id:id,level:0,hits:0,streak:0,dStreak:0,scars:0,fury:0,nextFury:10,cornerUsed:false,boons:{}};}
+function copyCur(c){
+  return {id:c.id,level:c.level,hits:c.hits,streak:c.streak,dStreak:c.dStreak,
+          scars:c.scars,fury:c.fury,nextFury:c.nextFury,cornerUsed:c.cornerUsed,
+          boons:Object.assign({},c.boons||{})};
+}
+function clientOf(day){
+  const i=(day-1)%CLIENTS.length;
+  return {name:CLIENTS[i],want:CLIENT_WANT[i]};
+}
+
+/* SECTION: rules */
+function weaponValue(c){
+  if(!c)return 0;
+  const w=findW(c.id);
+  let v=w.base*Math.pow(1.45,c.level);
+  if(has('pearl')&&c.scars>0)v*=1+0.15*c.scars;
+  v*=1+0.12*boon('star');
+  return Math.floor(v);
+}
+function targetOf(day){return Math.floor(320*Math.pow(1.9,day-1));}
+function prob(c,precise){
+  const L=c?c.level:0;
+  let br=0.035+0.0085*L;
+  let dm=0.065+0.013*L;
+  let ke=0.16;
+  if(has('weight'))br-=0.03;
+  br-=0.04*boon('break');
+  if(has('pearl'))dm+=0.06;
+  br=clamp(br,0,0.50);
+  dm=clamp(dm,0,0.40);
+  ke=clamp(ke,0.05,0.30);
+  if(precise)br*=0.5;
+  const s=br+dm+ke;
+  if(s>0.94){const f=0.94/s;br*=f;dm*=f;ke*=f;}
+  const rest=Math.max(0,1-br-dm-ke);
+  const grRate=clamp(0.28+0.08*boon('great'),0.28,0.62);
+  const gr=rest*grRate;
+  return {br:br,dm:dm,ke:ke,su:rest-gr,gr:gr};
+}
+
+function conversionNote(c){
+  if(c.fury>0)return '入神：不耗炉火，失败转成功';
+  if(boon('ward')>0)return '定风铭文：'+Math.round(Math.min(0.5,0.08*boon('ward'))*100)+'% 概率破坏转维持';
+  if(has('giant')&&c.dStreak>=2)return '巨人脊骨：破坏将转为损伤';
+  if((S.consum.anchor||0)>0)return '定风珠待发：破坏将转为维持';
+  if((S.consum.scale||0)>0)return '龙鳞待发：破坏将转为维持';
+  if(has('corner')&&!c.cornerUsed)return '不倒基石：本把首次破坏将挡下';
+  return '';
+}
+
+function effectiveProb(c,precise){
+  const p=prob(c,precise);
+  if(!c)return p;
+  if(c.streak>=3)return {br:0,dm:0,ke:0,su:0.5,gr:0.5};
+  if(!S.hadSuccess&&S.totalHits<3){
+    if(S.totalHits===2){p.su+=p.br+p.dm+p.ke;p.br=0;p.dm=0;p.ke=0;}
+    else {p.ke+=p.br;p.br=0;}
+  }
+  if(c.fury>0){p.su+=p.br+p.dm+p.ke;p.br=0;p.dm=0;p.ke=0;}
+  if(p.br>0&&boon('ward')>0){
+    const w=Math.min(0.5,0.08*boon('ward'));
+    p.ke+=p.br*w;p.br*=(1-w);
+  }
+  if(p.br>0){
+    if(has('giant')&&c.dStreak>=2){p.dm+=p.br;p.br=0;}
+    else if((S.consum.anchor||0)>0){p.ke+=p.br;p.br=0;}
+    else if((S.consum.scale||0)>0){p.ke+=p.br;p.br=0;}
+    else if(has('corner')&&!c.cornerUsed){p.ke+=p.br;p.br=0;}
+  }
+  return p;
+}
+function pctSet(p){
+  const raw=OUTS.map(k=>p[k]*100);
+  const fl=raw.map(v=>Math.floor(v));
+  let sum=fl.reduce((a,b)=>a+b,0);
+  const order=raw.map((v,i)=>({i:i,f:v-Math.floor(v)})).sort((a,b)=>b.f-a.f);
+  let k=0;
+  while(sum<100&&k<400){fl[order[k%order.length].i]++;sum++;k++;}
+  while(sum>100&&k<800){const i=order[k%order.length].i;if(fl[i]>0){fl[i]--;sum--;}k++;}
+  const o={};OUTS.forEach((key,i)=>{o[key]=fl[i];});return o;
+}
+function inZone(){
+  const half=rhythm.width/2;
+  return Math.abs(rhythm.pos-rhythm.center)<=half;
+}
+function resetZone(){
+  if(S.cur&&S.cur.fury>0){
+    rhythm.width=1;rhythm.center=0.5;rhythm.speed=0.48+S.day*0.016;
+    return;
+  }
+  rhythm.width=clamp(0.20-S.day*0.008+0.035*boon('chrono'),0.085,0.28);
+  rhythm.center=0.14+Math.random()*0.72;
+  rhythm.speed=0.48+S.day*0.016;
+}
+
+/* SECTION: svg-weapon */
+function bladePath(type,tipY,len,baseY){
+  if(type==='dao'||type==='tangdao'){
+    const b=type==='tangdao'?7:12;
+    return 'M126 '+tipY+' Q'+(138+b)+' '+(tipY+len*0.36)+' '+(135+b*0.35)+' '+baseY+
+           ' L112 '+baseY+' Q114 '+(tipY+len*0.5)+' 126 '+tipY+' Z';
+  }
+  if(type==='shortblade'){
+    return 'M120 '+tipY+' L136 '+(tipY+len*0.3)+' L134 '+baseY+' L106 '+baseY+' L104 '+(tipY+len*0.3)+' Z';
+  }
+  if(type==='bronze'){
+    return 'M120 '+tipY+' Q141 '+(tipY+len*0.2)+' 135 '+(tipY+len*0.66)+
+           ' L132 '+baseY+' L108 '+baseY+' L105 '+(tipY+len*0.66)+
+           ' Q99 '+(tipY+len*0.2)+' 120 '+tipY+' Z';
+  }
+  if(type==='heavy'){
+    return 'M120 '+tipY+' L140 '+(tipY+18)+' L140 '+baseY+' L100 '+baseY+' L100 '+(tipY+18)+' Z';
+  }
+  if(type==='cyber'){
+    return 'M120 '+tipY+' L133 '+(tipY+22)+' L129 '+baseY+' L111 '+baseY+' L107 '+(tipY+22)+' Z';
+  }
+  if(type==='spear'){
+    return 'M120 '+tipY+' L131 '+(tipY+30)+' L124 '+(tipY+52)+' L124 '+baseY+' L116 '+baseY+' L116 '+(tipY+52)+' L109 '+(tipY+30)+' Z';
+  }
+  if(type==='xuanyuan'){
+    return 'M120 '+tipY+' L136 '+(tipY+28)+' L131 '+baseY+' L109 '+baseY+' L104 '+(tipY+28)+' Z';
+  }
+  if(type==='hanjian'){
+    return 'M120 '+tipY+' L130 '+(tipY+22)+' L129 '+baseY+' L111 '+baseY+' L110 '+(tipY+22)+' Z';
+  }
+  if(type==='modao'){
+    return 'M113 '+tipY+' L130 '+(tipY+14)+' L136 '+baseY+' L104 '+baseY+' L109 '+(tipY+36)+' Z';
+  }
+  if(type==='glaive'){
+    return 'M116 '+tipY+' Q141 '+(tipY+16)+' 137 '+(tipY+52)+' L128 '+baseY+' L112 '+baseY+
+           ' L116 '+(tipY+52)+' Q109 '+(tipY+16)+' 116 '+tipY+' Z';
+  }
+  if(type==='shuangji'){
+    return 'M120 '+tipY+' L132 '+(tipY+18)+' L126 '+(tipY+27)+' L137 '+(tipY+33)+
+           ' L133 '+baseY+' L107 '+baseY+' L103 '+(tipY+33)+' L114 '+(tipY+27)+' L108 '+(tipY+18)+' Z';
+  }
+  if(type==='drone'){
+    return 'M120 '+tipY+' L134 '+(tipY+22)+' L130 '+baseY+' L110 '+baseY+' L106 '+(tipY+22)+' Z';
+  }
+  if(type==='star'){
+    return 'M120 '+tipY+' L131 '+(tipY+25)+' L128 '+baseY+' L112 '+baseY+' L109 '+(tipY+25)+' Z';
+  }
+  return 'M120 '+tipY+' L132 '+(tipY+24)+' L130 '+baseY+' L110 '+baseY+' L108 '+(tipY+24)+' Z';
+}
+function buildWeaponSVG(cur,simple){
+  const w=findW(cur?cur.id:'tiepi');
+  const lv=cur?cur.level:0;
+  const tier=tierOf(cur);
+  const pal=PALETTE[w.type]||PALETTE.shortblade;
+  const pole=(w.type==='spear'||w.type==='glaive'||w.type==='modao');
+  const floating=(w.type==='drone');
+  const baseY=pole?190:212;
+  const neon=(w.type==='cyber'||w.type==='spear'||w.type==='xuanyuan'||w.type==='hanjian'||
+              w.type==='shuangji'||w.type==='drone'||w.type==='star');
+  const len=clamp((pole?92:118)+lv*(pole?3.4:4.6),pole?92:118,pole?170:214);
+  const tipY=baseY-len;
+  const d=bladePath(w.type,tipY,len,baseY);
+  const uid='g'+Math.random().toString(36).slice(2,8);
+  const svg=sv('svg',{viewBox:'0 0 240 330','class':'wsvg tier'+tier});
+
+  const defs=sv('defs');
+  const grad=sv('linearGradient',{id:uid+'b',x1:'0',y1:'0',x2:'1',y2:'0'});
+  grad.appendChild(sv('stop',{offset:'0','stop-color':pal.dark}));
+  grad.appendChild(sv('stop',{offset:'0.22','stop-color':pal.blade}));
+  grad.appendChild(sv('stop',{offset:'0.48','stop-color':pal.edge}));
+  grad.appendChild(sv('stop',{offset:'0.62','stop-color':pal.blade}));
+  grad.appendChild(sv('stop',{offset:'1','stop-color':pal.dark}));
+  defs.appendChild(grad);
+  const gg=sv('linearGradient',{id:uid+'g',x1:'0',y1:'0',x2:'0',y2:'1'});
+  gg.appendChild(sv('stop',{offset:'0','stop-color':'#fff8dc'}));
+  gg.appendChild(sv('stop',{offset:'0.42','stop-color':'#f0cd7c'}));
+  gg.appendChild(sv('stop',{offset:'1','stop-color':'#b98f2c'}));
+  defs.appendChild(gg);
+  const rg=sv('radialGradient',{id:uid+'r'});
+  rg.appendChild(sv('stop',{offset:'0','stop-color':pal.edge,'stop-opacity':'.55'}));
+  rg.appendChild(sv('stop',{offset:'1','stop-color':pal.edge,'stop-opacity':'0'}));
+  defs.appendChild(rg);
+  const clip=sv('clipPath',{id:uid+'c'});
+  clip.appendChild(sv('path',{d:d}));
+  defs.appendChild(clip);
+  const flt=sv('filter',{id:uid+'f',x:'-60%',y:'-60%',width:'220%',height:'220%'});
+  const blur=sv('feGaussianBlur',{stdDev:'4',result:'bl'});
+  flt.appendChild(blur);
+  const mg=sv('feMerge');
+  mg.appendChild(sv('feMergeNode',{in:'bl'}));
+  mg.appendChild(sv('feMergeNode',{in:'SourceGraphic'}));
+  flt.appendChild(mg);
+  defs.appendChild(flt);
+  const pat=sv('pattern',{id:uid+'p',width:16,height:16,patternUnits:'userSpaceOnUse'});
+  pat.appendChild(sv('path',{d:'M0 8 H16 M8 0 V16',stroke:pal.edge,'stroke-width':.5,opacity:.32}));
+  pat.appendChild(sv('circle',{cx:8,cy:8,r:1.1,fill:pal.gem,opacity:.45}));
+  defs.appendChild(pat);
+  svg.appendChild(defs);
+
+  
+  svg.appendChild(sv('circle',{cx:120,cy:150,r:96+Math.min(lv,12),fill:'none',stroke:'rgba(47,243,208,.22)','stroke-width':1,'stroke-dasharray':'2 8'}));
+  svg.appendChild(sv('circle',{cx:120,cy:150,r:74+Math.min(lv,10),fill:'none',stroke:'rgba(245,196,81,.2)','stroke-width':1}));
+  if(tier>=2){
+    svg.appendChild(sv('circle',{cx:120,cy:tipY+len*0.42,r:34+Math.min(lv,12),fill:'url(#'+uid+'r)','class':'pulse'}));
+    const orb=sv('g',{'class':'orbit'});
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      const rr=56+Math.min(lv,10)+(i%2?6:0);
+      if(i%2){
+        orb.appendChild(sv('path',{d:'M0 -4 L3 0 L0 4 L-3 0 Z',
+          transform:'translate('+(120+Math.cos(a)*rr).toFixed(1)+' '+(150+Math.sin(a)*rr).toFixed(1)+')',
+          fill:pal.gem,opacity:'.55'}));
+      }else{
+        orb.appendChild(sv('circle',{cx:(120+Math.cos(a)*rr).toFixed(1),
+          cy:(150+Math.sin(a)*rr).toFixed(1),r:2.1,fill:pal.gem,opacity:'.8'}));
+      }
+    }
+    svg.appendChild(orb);
+  }
+  if(tier>=4){
+    for(let i=0;i<3;i++){
+      const yy=tipY+24+i*(len*0.25);
+      svg.appendChild(sv('path',{d:'M'+(58-i*6)+' '+yy+' l10 -5 M'+(168+i*6)+' '+yy+' l-10 -5',
+        stroke:pal.gem,'stroke-width':1.2,opacity:'.45','class':'flick2'}));
+    }
+  }
+  if(tier>=3){
+    const wingD='M120 192 C72 152 40 92 34 24 C76 62 103 101 120 138 Z '+
+                'M120 192 C168 152 200 92 206 24 C164 62 137 101 120 138 Z';
+    svg.appendChild(sv('path',{d:wingD,fill:pal.gem,'fill-opacity':'.07',stroke:pal.edge,
+      'stroke-width':.8,opacity:'.7'}));
+    svg.appendChild(sv('path',{d:wingD,fill:'none',stroke:pal.edge,'stroke-width':.6,
+      opacity:'.65','stroke-dasharray':'2 6','class':'flick2'}));
+    const feathers=[
+      'M120 184 C88 150 62 105 46 52',
+      'M120 180 C94 146 74 108 60 70',
+      'M120 176 C100 146 84 116 72 86',
+      'M120 184 C152 150 178 105 194 52',
+      'M120 180 C146 146 166 108 180 70',
+      'M120 176 C140 146 156 116 168 86'
+    ];
+    feathers.forEach((fd,i)=>{
+      svg.appendChild(sv('path',{d:fd,fill:'none',stroke:i%2?pal.gem:pal.edge,
+        'stroke-width':i%2?.8:1.1,opacity:i%2?'.28':'.45'}));
+    });
+    svg.appendChild(sv('circle',{cx:120,cy:154,r:94,fill:'none',stroke:pal.gem,'stroke-width':1,
+      'stroke-dasharray':'2 12',opacity:'.55','class':'orbit'}));
+    svg.appendChild(sv('circle',{cx:120,cy:154,r:108,fill:'none',stroke:pal.edge,'stroke-width':.7,
+      'stroke-dasharray':'1 18',opacity:'.3'}));
+    for(let i=0;i<3;i++){
+      const y=tipY+30+i*(len/3);
+      const s=i%2?-1:1;
+      svg.appendChild(sv('path',{d:'M120 '+y+' l'+(s*18)+' 9 l'+(-s*9)+' 10 l'+(s*22)+' 6',
+        stroke:pal.edge,'stroke-width':1.2,fill:'none',opacity:'.55','class':'flick2'}));
+    }
+  }
+  if(tier>=4){
+    svg.appendChild(sv('path',{d:d,fill:'none',stroke:pal.edge,'stroke-width':2,
+      opacity:'.38',transform:'translate(12 -2) rotate(2 120 180)','class':'flick2'}));
+    svg.appendChild(sv('path',{d:d,fill:pal.edge,opacity:'.12',
+      filter:'url(#'+uid+'f)',transform:'translate(-14 3) rotate(-2 120 180)'}));
+    svg.appendChild(sv('circle',{cx:120,cy:152,r:118,fill:'none',stroke:'rgba(245,196,81,.45)',
+      'stroke-width':1,'stroke-dasharray':'1 10','class':'orbit'}));
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6;
+      const rr=68+(i%3)*14;
+      svg.appendChild(sv('circle',{cx:(120+Math.cos(a)*rr).toFixed(1),
+        cy:(160+Math.sin(a)*rr*0.86).toFixed(1),r:(i%4===0?2.8:1.7),
+        fill:i%2?pal.edge:pal.gem,opacity:'.8','class':'pulse'}));
+    }
+    for(let i=0;i<4;i++){
+      const a=-Math.PI/2+i*Math.PI/2;
+      svg.appendChild(sv('path',{d:'M0 -7 L5 0 L0 7 L-5 0 Z',
+        transform:'translate('+(120+Math.cos(a)*96).toFixed(1)+' '+(154+Math.sin(a)*74).toFixed(1)+') rotate('+(45+i*45)+')',
+        fill:pal.gem,opacity:'.7','class':'flick2'}));
+    }
+  }
+
+  
+  if(w.type==='shuangji'){
+    const d2='M92 '+(tipY+52)+' L104 '+(tipY+22)+' L114 '+(tipY+52)+' L110 '+(baseY-26)+' L96 '+(baseY-26)+' Z';
+    svg.appendChild(sv('path',{d:d2,fill:pal.dark,stroke:pal.edge,'stroke-width':1,
+      opacity:'.6',transform:'rotate(-17 103 '+(baseY-26)+')'}));
+    svg.appendChild(sv('path',{d:'M120 '+(tipY+30)+' L120 '+(baseY-10),
+      stroke:'#f0ffff','stroke-width':1,opacity:'.35','class':'flick2'}));
+  }
+  svg.appendChild(sv('ellipse',{cx:120,cy:pole?baseY+92:baseY+70,rx:44,ry:7,fill:'rgba(0,0,0,.45)'}));
+  if(tier>=3){
+    svg.appendChild(sv('path',{d:d,fill:pal.blade,opacity:'.5',filter:'url(#'+uid+'f)','class':'hotglow'}));
+  }
+  const bladeFill=tier===0?pal.dark:(w.type==='xuanyuan'?'url(#'+uid+'g)':'url(#'+uid+'b)');
+  svg.appendChild(sv('path',{d:d,fill:bladeFill,
+    stroke:neon&&tier>=2?pal.edge:pal.dark,'stroke-width':neon&&tier>=2?1.5:1.1}));
+  svg.appendChild(sv('path',{d:d,fill:'none',stroke:'#05090c','stroke-width':.7,opacity:'.55',
+    transform:'translate(1.4,1.2)'}));
+
+  const g=sv('g',{'clip-path':'url(#'+uid+'c)'});
+  g.appendChild(sv('path',{d:'M120 '+(tipY+12)+' L120 '+(baseY-4),stroke:pal.edge,'stroke-width':1.2,opacity:'.5',fill:'none'}));
+  g.appendChild(sv('path',{d:'M116 '+(tipY+16)+' L112 '+(baseY-6),stroke:pal.dark,'stroke-width':2.6,opacity:'.34',fill:'none'}));
+  for(let i=0;i<2+tier*2;i++){
+    const y=tipY+20+i*((len-28)/(2+tier*2));
+    g.appendChild(sv('path',{d:'M'+(111+i%2*2)+' '+y.toFixed(1)+' L'+(129-i%2*2)+' '+(y+10).toFixed(1),
+      stroke:pal.edge,'stroke-width':.7,opacity:'.16',fill:'none'}));
+  }
+  if(tier===0){
+    for(let i=0;i<6;i++){
+      const y=tipY+28+i*(len-45)/6;
+      g.appendChild(sv('ellipse',{cx:112+(i%3)*7,cy:y,rx:2.2+(i%2),ry:1.2,
+        fill:'#14181b',opacity:'.55'}));
+      if(i%2===0)g.appendChild(sv('ellipse',{cx:118+(i%2?6:-6),cy:y+6,rx:4.5,ry:2.2,
+        fill:'#7a3f28',opacity:'.42'}));
+    }
+    for(let i=0;i<4;i++){
+      const y=tipY+40+i*26;
+      g.appendChild(sv('path',{d:'M108 '+y+' l4 -3 l-1 6 Z',fill:'#0b0e10',opacity:'.8'}));
+      g.appendChild(sv('path',{d:'M132 '+y+' l-3 -2 l1 5 Z',fill:'#0b0e10',opacity:'.7'}));
+    }
+    g.appendChild(sv('path',{d:'M112 '+(tipY+18)+' Q119 '+(tipY+len*0.45)+' 115 '+(baseY-10),
+      stroke:'#2b3034','stroke-width':3,opacity:'.45',fill:'none'}));
+  }
+  if(tier===1){
+    g.appendChild(sv('path',{d:'M121 '+(tipY+12)+' L117 '+(baseY-8),
+      stroke:'rgba(255,255,255,.45)','stroke-width':1.2,fill:'none'}));
+  }
+  if(tier>=3){
+    for(let i=0;i<4;i++){
+      const y=tipY+40+i*24;
+      g.appendChild(sv('path',{d:'M120 '+(y-6)+' l4 6 l-4 6 l-4 -6 Z',
+        fill:'none',stroke:i%2?pal.gem:pal.edge,'stroke-width':1,opacity:'.65','class':'flick2'}));
+    }
+    g.appendChild(sv('path',{d:'M120 '+(tipY+6)+' L120 '+(baseY-8),
+      stroke:'rgba(255,255,255,.45)','stroke-width':.8,fill:'none','class':'flick2'}));
+  }
+  if(tier>=4){
+    g.appendChild(sv('path',{d:'M120 '+(tipY-2)+' l9 13 l-9 7 l-9 -7 Z',
+      fill:'none',stroke:pal.gem,'stroke-width':1.2,opacity:'.85','class':'hotglow'}));
+    for(let i=0;i<4;i++){
+      g.appendChild(sv('path',{d:'M'+(106+i*9)+' '+(baseY-24)+' l4 -9',
+        stroke:pal.edge,'stroke-width':1,opacity:'.5'}));
+    }
+  }
+
+  if(w.type==='shortblade'){
+    g.appendChild(sv('path',{d:'M106 '+(tipY+len*0.42)+' L134 '+(tipY+len*0.42),stroke:pal.dark,'stroke-width':2,opacity:'.55'}));
+    for(let i=0;i<3;i++){
+      g.appendChild(sv('path',{d:'M'+(108+i*9)+' '+(baseY-16)+' l6 -10',stroke:pal.dark,'stroke-width':1.4,opacity:'.45'}));
+    }
+  }
+  if(w.type==='bronze'){
+    for(let i=0;i<4+Math.min(lv,5);i++){
+      g.appendChild(sv('circle',{cx:110+(i%2)*20,cy:tipY+32+i*16,r:3.4,fill:'#46533a',opacity:'.4'}));
+    }
+    g.appendChild(sv('path',{d:'M112 '+(tipY+20)+' L128 '+(tipY+20),stroke:'#46533a','stroke-width':2,opacity:'.4'}));
+  }
+  if(w.type==='goujian'){
+    const n=5+Math.min(lv,6);
+    for(let i=0;i<n;i++){
+      const y=tipY+24+i*(len-42)/n;
+      g.appendChild(sv('path',{d:'M120 '+(y-8)+' L129 '+y+' L120 '+(y+8)+' L111 '+y+' Z',fill:'#6d5c2e',opacity:'.5'}));
+      g.appendChild(sv('path',{d:'M120 '+(y-4)+' L124.5 '+y+' L120 '+(y+4)+' L115.5 '+y+' Z',fill:'#f2e7b6',opacity:'.28'}));
+    }
+  }
+  if(w.type==='dao'||w.type==='tangdao'){
+    g.appendChild(sv('path',{d:'M126 '+tipY+' Q115 '+(tipY+len*0.5)+' 113 '+baseY,stroke:'#fffaf0','stroke-width':1.8,opacity:'.8',fill:'none'}));
+    const n=Math.min(6,1+Math.floor(lv/2));
+    for(let i=0;i<n;i++){
+      const y=tipY+36+i*22;
+      g.appendChild(sv('path',{d:'M113 '+y+' L136 '+(y+7),stroke:pal.dark,'stroke-width':1.1,opacity:'.4'}));
+    }
+  }
+  if(w.type==='longquan'){
+    const pts=[];
+    for(let i=0;i<7;i++){
+      const y=tipY+22+i*(len-44)/6;
+      const x=120+(i%2?7:-7);
+      pts.push(x+','+y);
+      g.appendChild(sv('circle',{cx:x,cy:y,r:2.8,fill:'#eaf4ff',stroke:'#7fa8c4','stroke-width':.9}));
+    }
+    g.appendChild(sv('polyline',{points:pts.join(' '),fill:'none',stroke:'#cfe4f2','stroke-width':1,opacity:'.85'}));
+  }
+  if(w.type==='heavy'){
+    for(let i=0;i<4+Math.min(lv,4);i++){
+      const y=tipY+40+i*26;
+      g.appendChild(sv('path',{d:'M102 '+y+' L138 '+y,stroke:'#1c2126','stroke-width':2.4,opacity:'.6'}));
+    }
+    g.appendChild(sv('path',{d:'M108 '+(tipY+18)+' L132 '+(tipY+18),stroke:pal.edge,'stroke-width':1.4,opacity:'.5'}));
+  }
+  if(w.type==='cyber'){
+    for(let i=0;i<6+Math.min(lv,5);i++){
+      const y=tipY+22+i*17;
+      g.appendChild(sv('path',{d:'M110 '+y+' L118 '+y+' L122 '+(y+6)+' L130 '+(y+6),stroke:'#0a3b34','stroke-width':1.5,opacity:'.75',fill:'none'}));
+      g.appendChild(sv('circle',{cx:130,cy:y+6,r:1.8,fill:'#c8fff5',opacity:'.9'}));
+    }
+    g.appendChild(sv('rect',{x:104,y:tipY,width:34,height:len,fill:'#c8fff5',opacity:'.16','class':'flick2'}));
+  }
+  if(w.type==='spear'){
+    g.appendChild(sv('path',{d:'M120 '+tipY+' L120 '+(tipY+52),stroke:'#e2f6ff','stroke-width':1.6,opacity:'.8'}));
+    g.appendChild(sv('path',{d:'M112 '+(tipY+30)+' L128 '+(tipY+30),stroke:'#e2f6ff','stroke-width':1.2,opacity:'.6'}));
+  }
+  if(w.type==='xuanyuan'){
+    for(let i=0;i<4+Math.min(lv,5);i++){
+      const y=tipY+28+i*19;
+      g.appendChild(sv('path',{d:'M106 '+y+' Q120 '+(y-8)+' 134 '+y,stroke:'#fff3cf','stroke-width':1.2,opacity:'.7',fill:'none'}));
+      g.appendChild(sv('circle',{cx:120,cy:y-3,r:1.8,fill:'#fff8dc',opacity:'.9'}));
+    }
+    g.appendChild(sv('rect',{x:112,y:tipY+40,width:16,height:22,rx:3,fill:'#ff4d6a',opacity:'.35','class':'flick2'}));
+  }
+  if(w.type==='hanjian'){
+    for(let i=0;i<4;i++){
+      const y=tipY+28+i*((len-48)/4);
+      g.appendChild(sv('path',{d:'M112 '+y+' L128 '+y,stroke:pal.edge,'stroke-width':1.1,opacity:'.4'}));
+      g.appendChild(sv('circle',{cx:120,cy:y+7,r:1.5,fill:pal.gem,opacity:'.8'}));
+    }
+    g.appendChild(sv('path',{d:'M110 '+(tipY+18)+' L130 '+(tipY+18),stroke:'#ffffff','stroke-width':1.4,opacity:'.45'}));
+  }
+  if(w.type==='modao'){
+    for(let i=0;i<3;i++){
+      const y=tipY+34+i*24;
+      g.appendChild(sv('path',{d:'M104 '+y+' L136 '+y,stroke:pal.edge,'stroke-width':1.5,opacity:'.34'}));
+    }
+    for(let i=0;i<3;i++){
+      const y=tipY+48+i*26;
+      g.appendChild(sv('path',{d:'M128 '+(y-4)+' L136 '+y+' L128 '+(y+4)+' Z',fill:pal.gem,opacity:'.5'}));
+    }
+    g.appendChild(sv('path',{d:'M108 '+(tipY+20)+' L132 '+(tipY+20),stroke:'#d9e3ea','stroke-width':1.2,opacity:'.5'}));
+  }
+  if(w.type==='glaive'){
+    for(let i=0;i<3;i++){
+      const y=tipY+36+i*26;
+      g.appendChild(sv('path',{d:'M108 '+y+' Q120 '+(y-12)+' 133 '+y,stroke:'#ffe2b0','stroke-width':1.2,opacity:'.7',fill:'none'}));
+      g.appendChild(sv('circle',{cx:126,cy:y-4,r:1.6,fill:'#ffcf5a',opacity:'.9'}));
+    }
+    g.appendChild(sv('path',{d:'M131 '+(tipY+30)+' L136 '+(baseY-10),stroke:'#ffb03c','stroke-width':2,opacity:'.55','class':'flick2'}));
+  }
+  if(w.type==='shuangji'){
+    let zd='';
+    for(let i=0;i<6;i++){
+      const y=tipY+32+i*((len-54)/6);
+      zd+='M106 '+y+' L120 '+(y+9)+' L134 '+y+' ';
+      g.appendChild(sv('circle',{cx:120,cy:y+9,r:1.6,fill:'#e8ffff',opacity:'.85'}));
+    }
+    g.appendChild(sv('path',{d:zd,stroke:'#bffaff','stroke-width':1.1,fill:'none',opacity:'.65','class':'flick2'}));
+  }
+  if(w.type==='drone'){
+    for(let i=0;i<4;i++){
+      const y=tipY+28+i*20;
+      g.appendChild(sv('rect',{x:105,y:y,width:30,height:4,rx:2,fill:'#241a32',opacity:'.8'}));
+      g.appendChild(sv('rect',{x:124,y:y+1,width:8,height:2,fill:'#f6ecff',opacity:'.8'}));
+    }
+    g.appendChild(sv('circle',{cx:120,cy:baseY-22,r:5,fill:'#2ff3d0',opacity:'.55','class':'pulse'}));
+  }
+  if(w.type==='star'){
+    g.appendChild(sv('path',{d:'M120 '+tipY+' L111 '+(baseY-8)+' M120 '+tipY+' L129 '+(baseY-8),stroke:'#ffffff','stroke-width':.9,opacity:'.4'}));
+    for(let i=0;i<5;i++){
+      const y=tipY+30+i*((len-56)/5);
+      g.appendChild(sv('path',{d:'M112 '+y+' L120 '+(y+8)+' L128 '+y,stroke:'#fff8dc','stroke-width':1,fill:'none',opacity:'.5'}));
+      g.appendChild(sv('circle',{cx:120,cy:y+8,r:1.4,fill:'#7fe8ff',opacity:'.9'}));
+    }
+  }
+  if(neon&&tier>=3){
+    for(let i=0;i<6;i++){
+      const y=tipY+26+i*20;
+      g.appendChild(sv('path',{d:'M105 '+y+' H116 V '+(y+7)+' H135',stroke:pal.edge,'stroke-width':.9,
+        opacity:'.5',fill:'none'}));
+      g.appendChild(sv('circle',{cx:135,cy:y+7,r:1.4,fill:pal.gem,opacity:'.85'}));
+    }
+    g.appendChild(sv('rect',{x:101,y:tipY,width:38,height:len,fill:'url(#'+uid+'p)',opacity:'.2'}));
+  }
+  const runes=tier>=2?Math.min(7,Math.floor(lv/2)):0;
+  for(let i=0;i<runes;i++){
+    g.appendChild(sv('circle',{cx:120,cy:tipY+30+i*18,r:2.2,fill:'#fff3cf',opacity:'.92'}));
+  }
+  if(tier===0){
+    for(let i=0;i<3;i++){
+      const y=tipY+26+i*((len-38)/3);
+      g.appendChild(sv('path',{d:'M107 '+y+' L128 '+(y+5)+' M128 '+(y+9)+' L110 '+(y+13),
+        stroke:'#1a2026','stroke-width':2.2,opacity:'.75'}));
+    }
+  }
+  if(tier>=3){
+    g.appendChild(sv('rect',{x:92,y:0,width:56,height:28,fill:'#fff8e0',opacity:'.26','class':'sheen'}));
+  }
+  g.setAttribute('opacity',tier===0?'.55':'1');
+  svg.appendChild(g);
+
+  
+  const guardW=w.type==='heavy'?86:(w.type==='shortblade'?54:(w.type==='modao'?78:70));
+  const gy=baseY+4;
+  if(tier<=1){
+    svg.appendChild(sv('rect',{x:120-guardW/2,y:baseY-2,width:guardW,height:tier===0?9:11,rx:2,
+      fill:pal.guard,stroke:'#1d2126','stroke-width':1.1,opacity:tier===0?'.85':'1'}));
+    if(tier===0){
+      for(let i=0;i<3;i++){
+        svg.appendChild(sv('path',{d:'M'+(120-guardW/2+9+i*12)+' '+(baseY+6)+' l4 -6',
+          stroke:'#14181b','stroke-width':1.6,opacity:'.65'}));
+      }
+    }else{
+      svg.appendChild(sv('path',{d:'M'+(120-guardW/2+7)+' '+(baseY+4)+' L'+(120+guardW/2-7)+' '+(baseY+4),
+        stroke:pal.edge,'stroke-width':.8,opacity:'.45'}));
+    }
+  }else if(w.type==='dao'){
+    svg.appendChild(sv('circle',{cx:120,cy:gy,r:20,fill:'none',stroke:pal.guard,'stroke-width':5}));
+    svg.appendChild(sv('circle',{cx:120,cy:gy,r:20,fill:'none',stroke:pal.gem,'stroke-width':1,opacity:'.6'}));
+    svg.appendChild(sv('rect',{x:104,y:baseY-1,width:32,height:9,rx:3,fill:pal.guard,stroke:'#1d2126','stroke-width':1}));
+  }else if(w.type==='spear'||w.type==='glaive'||w.type==='modao'){
+    const gw=guardW;
+    svg.appendChild(sv('path',{d:'M'+(120-gw)+' '+(gy+2)+' Q'+(120-gw/2)+' '+(gy-13)+' 120 '+(gy-3)+
+      ' Q'+(120+gw/2)+' '+(gy-13)+' '+(120+gw)+' '+(gy+2),
+      fill:'none',stroke:pal.guard,'stroke-width':4,'stroke-linecap':'round'}));
+    svg.appendChild(sv('path',{d:'M'+(120-gw+7)+' '+(gy+1)+' L'+(120-gw+13)+' '+(gy-6)+
+      ' M'+(120+gw-7)+' '+(gy+1)+' L'+(120+gw-13)+' '+(gy-6),
+      stroke:pal.gem,'stroke-width':1.2,opacity:'.7'}));
+  }else if(w.type==='cyber'||w.type==='drone'||w.type==='star'||w.type==='shuangji'){
+    svg.appendChild(sv('rect',{x:120-guardW/2,y:baseY-2,width:guardW,height:11,rx:4,fill:pal.guard,stroke:pal.edge,'stroke-width':1}));
+    svg.appendChild(sv('path',{d:'M'+(120-guardW/2-2)+' '+(gy-2)+' L'+(120-guardW/2-13)+' '+(gy-12)+
+      ' M'+(120+guardW/2+2)+' '+(gy-2)+' L'+(120+guardW/2+13)+' '+(gy-12),
+      stroke:pal.gem,'stroke-width':1.6,opacity:'.8'}));
+    for(let i=-1;i<=1;i++){
+      svg.appendChild(sv('rect',{x:120+i*14-3,y:gy-4,width:6,height:3,rx:1,fill:pal.edge,opacity:'.8','class':'flick2'}));
+    }
+  }else if(w.type==='hanjian'||w.type==='longquan'||w.type==='goujian'){
+    svg.appendChild(sv('path',{d:'M'+(120-guardW/2-10)+' '+(gy-8)+' Q'+(120-guardW/2)+' '+(gy+9)+' 120 '+(gy-1)+
+      ' Q'+(120+guardW/2)+' '+(gy+9)+' '+(120+guardW/2+10)+' '+(gy-8),
+      fill:'none',stroke:pal.guard,'stroke-width':4,'stroke-linecap':'round'}));
+    svg.appendChild(sv('path',{d:'M'+(120-guardW/2-10)+' '+(gy-8)+' L'+(120-guardW/2-14)+' '+(gy-13)+
+      ' M'+(120+guardW/2+10)+' '+(gy-8)+' L'+(120+guardW/2+14)+' '+(gy-13),
+      stroke:pal.gem,'stroke-width':1.2,opacity:'.7'}));
+  }else{
+    svg.appendChild(sv('rect',{x:120-guardW/2,y:baseY-2,width:guardW,height:12,rx:4,fill:pal.guard,stroke:'#1d2126','stroke-width':1.1}));
+    svg.appendChild(sv('path',{d:'M'+(120-guardW/2+4)+' '+gy+' L'+(120+guardW/2-4)+' '+gy,
+      stroke:pal.gem,'stroke-width':1.2,opacity:'.8'}));
+    svg.appendChild(sv('circle',{cx:120-guardW/2+2,cy:gy,r:3.4,fill:pal.gem}));
+    svg.appendChild(sv('circle',{cx:120+guardW/2-2,cy:gy,r:3.4,fill:pal.gem}));
+  }
+  if(tier>=1){
+    svg.appendChild(sv('circle',{cx:120,cy:gy,r:4.2,fill:pal.gem,stroke:'#1d2126','stroke-width':.8}));
+    svg.appendChild(sv('circle',{cx:118.8,cy:gy-1.2,r:1.3,fill:'#fff8e0',opacity:'.75'}));
+  }else{
+    svg.appendChild(sv('circle',{cx:120,cy:gy,r:2.2,fill:'#1d2126',opacity:'.8'}));
+  }
+  if(neon&&tier>=2){
+    svg.appendChild(sv('circle',{cx:120,cy:gy,r:26,fill:'none',stroke:pal.gem,'stroke-width':.8,
+      'stroke-dasharray':'3 7',opacity:'.5','class':'orbit'}));
+  }
+
+  
+  const hh=floating?0:(pole?92:56);
+  if(floating){
+    const cy=baseY+40;
+    if(tier>=2){
+      svg.appendChild(sv('circle',{cx:120,cy:cy,r:34,fill:'none',stroke:pal.gem,'stroke-width':1,
+        'stroke-dasharray':'2 8',opacity:'.55','class':'orbit'}));
+    }
+    svg.appendChild(sv('path',{d:'M120 '+(cy-15)+' L133 '+cy+' L120 '+(cy+15)+' L107 '+cy+' Z',
+      fill:pal.edge,opacity:'.28',stroke:pal.edge,'stroke-width':1}));
+    svg.appendChild(sv('circle',{cx:120,cy:cy,r:6,fill:pal.gem,'class':'hotglow'}));
+    svg.appendChild(sv('circle',{cx:120,cy:cy,r:2.4,fill:'#fff','class':'flick2'}));
+    if(tier>=1)svg.appendChild(sv('path',{d:'M120 '+(cy-18)+' L120 '+(baseY-4),stroke:pal.gem,'stroke-width':1.2,opacity:'.45'}));
+    if(tier>=3){
+      for(let i=0;i<3;i++){
+        const a=-Math.PI/2+i*Math.PI*2/3;
+        svg.appendChild(sv('path',{d:'M0 -5 L4 0 L0 5 L-4 0 Z',
+          transform:'translate('+(120+Math.cos(a)*30).toFixed(1)+' '+(cy+Math.sin(a)*30).toFixed(1)+') rotate('+(i*40)+')',
+          fill:pal.gem,opacity:'.7','class':'pulse'}));
+      }
+    }
+  }else{
+    svg.appendChild(sv('rect',{x:110,y:baseY+10,width:20,height:hh,rx:6,fill:'#3a3229',stroke:'#1d2126','stroke-width':1}));
+    svg.appendChild(sv('rect',{x:107,y:baseY+8,width:26,height:6,rx:2,fill:pal.guard,stroke:'#1d2126','stroke-width':.8}));
+    const wrapY=baseY+22,wrapN=tier===0?2:Math.max(4,Math.floor((hh-14)/10));
+    let wd='';
+    for(let i=0;i<wrapN;i++){
+      const y=wrapY+i*10;
+      wd+='M110 '+y+' L130 '+(y+6)+' M110 '+(y+6)+' L130 '+y+' ';
+    }
+    svg.appendChild(sv('path',{d:wd,stroke:'#8d7355','stroke-width':1.5,fill:'none',opacity:'.9'}));
+    if(tier===0){
+      svg.appendChild(sv('path',{d:'M108 '+(baseY+28)+' L132 '+(baseY+28)+' M108 '+(baseY+40)+' L132 '+(baseY+40),
+        stroke:'#3a3025','stroke-width':2,opacity:'.8'}));
+      svg.appendChild(sv('circle',{cx:120,cy:baseY+hh+11,r:5,fill:'#2b241c',stroke:'#1d2126','stroke-width':1}));
+      svg.appendChild(sv('path',{d:'M117 '+(baseY+hh+8)+' L123 '+(baseY+hh+14),
+        stroke:'#15191c','stroke-width':1.1,opacity:'.8'}));
+    }else if(pole){
+      svg.appendChild(sv('path',{d:'M108 '+(baseY+hh-10)+' L132 '+(baseY+hh-10),stroke:pal.gem,'stroke-width':2.4,opacity:'.7'}));
+      svg.appendChild(sv('path',{d:'M120 '+(baseY+hh+2)+' L120 '+(baseY+hh+14)+' L116 '+(baseY+hh+6)+' Z',
+        fill:pal.edge,opacity:'.85'}));
+    }else if(w.type==='dao'){
+      svg.appendChild(sv('circle',{cx:120,cy:baseY+hh+13,r:9,fill:'none',stroke:'#8d7355','stroke-width':4}));
+      svg.appendChild(sv('circle',{cx:120,cy:baseY+hh+13,r:3,fill:pal.gem}));
+    }else{
+      svg.appendChild(sv('circle',{cx:120,cy:baseY+hh+13,r:8,fill:pal.gem,stroke:'#1d2126','stroke-width':1}));
+      svg.appendChild(sv('circle',{cx:117.5,cy:baseY+hh+10.5,r:2.4,fill:'#fff8e0',opacity:'.6'}));
+    }
+    if(tier>=3&&(w.type==='cyber'||w.type==='hanjian'||w.type==='star')){
+      svg.appendChild(sv('path',{d:'M120 '+(baseY+16)+' L120 '+(baseY+hh-6),stroke:pal.gem,'stroke-width':1.3,opacity:'.65','class':'flick2'}));
+    }
+    if(tier>=1){
+      const t0=baseY+hh+20;
+      svg.appendChild(sv('path',{d:'M120 '+t0+' Q111 '+(t0+14)+' 107 '+(t0+26)+
+        ' M120 '+t0+' Q129 '+(t0+14)+' 133 '+(t0+26),stroke:'#ff4d6a','stroke-width':2,fill:'none',opacity:'.85'}));
+      svg.appendChild(sv('circle',{cx:120,cy:t0+2,r:2.6,fill:'#f5c451'}));
+    }
+  }
+  if(tier>=4){
+    svg.appendChild(sv('circle',{cx:120,cy:tipY+len*0.3,r:4,fill:'none',stroke:pal.gem,'stroke-width':1,opacity:'.8'}));
+    svg.appendChild(sv('circle',{cx:120,cy:tipY+len*0.3,r:8,fill:'none',stroke:pal.gem,'stroke-width':.6,opacity:'.4','class':'pulse'}));
+  }
+  return svg;
+}
+function buildAnvilSVG(){
+  const svg=sv('svg',{viewBox:'0 0 240 330','class':'wsvg'});
+  svg.appendChild(sv('ellipse',{cx:120,cy:272,rx:86,ry:16,fill:'rgba(47,243,208,.10)'}));
+  svg.appendChild(sv('path',{d:'M52 196 L176 196 L192 210 L172 222 L152 222 L152 242 L170 264 L70 264 L88 242 L88 222 L60 222 Z',
+    fill:'#2b343c',stroke:'#12191f','stroke-width':2}));
+  svg.appendChild(sv('rect',{x:48,y:182,width:132,height:15,rx:4,fill:'#39454e',stroke:'#12191f','stroke-width':1.6}));
+  svg.appendChild(sv('path',{d:'M56 189 L172 189',stroke:'rgba(47,243,208,.5)','stroke-width':1.2}));
+  svg.appendChild(sv('rect',{x:98,y:160,width:44,height:18,rx:3,fill:'#ff6a2a','class':'hotglow'}));
+  svg.appendChild(sv('rect',{x:98,y:160,width:44,height:7,rx:3,fill:'#ffb03c',opacity:'.9'}));
+  svg.appendChild(sv('rect',{x:104,y:164,width:32,height:10,rx:2,fill:'#2ff3d0',opacity:'.25','class':'flick2'}));
+  const hg=sv('g',{});
+  hg.appendChild(sv('rect',{x:152,y:96,width:38,height:22,rx:5,fill:'#3b464f',stroke:'#12191f','stroke-width':1.6}));
+  hg.appendChild(sv('rect',{x:166,y:116,width:9,height:60,rx:4,fill:'#7a6247'}));
+  hg.appendChild(sv('path',{d:'M156 100 L186 100',stroke:'rgba(47,243,208,.55)','stroke-width':1.4}));
+  hg.setAttribute('transform','rotate(14 171 132)');
+  svg.appendChild(hg);
+  svg.appendChild(sv('circle',{cx:120,cy:150,r:96,fill:'none',stroke:'rgba(47,243,208,.18)','stroke-width':1,'stroke-dasharray':'2 9'}));
+  return svg;
+}
+
+/* SECTION: audio */
+const A={
+  ctx:null,
+  ensure(){
+    try{
+      const C=window.AudioContext||window.webkitAudioContext;
+      if(!C)return null;
+      if(!this.ctx)this.ctx=new C();
+      if(this.ctx.state==='suspended')this.ctx.resume();
+      return this.ctx;
+    }catch(e){return null;}
+  },
+  tone(f,dur,type,vol,slide){
+    if(!S.sound)return;
+    const c=this.ensure();if(!c)return;
+    try{
+      const o=c.createOscillator(),g=c.createGain();
+      o.type=type||'triangle';
+      o.frequency.setValueAtTime(f,c.currentTime);
+      if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,slide),c.currentTime+dur*0.85);
+      g.gain.setValueAtTime(0.0001,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(vol||0.1,c.currentTime+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+      o.connect(g);g.connect(c.destination);
+      o.start();o.stop(c.currentTime+dur+0.03);
+    }catch(e){}
+  },
+  noise(dur,freq,q,vol){
+    if(!S.sound)return;
+    const c=this.ensure();if(!c)return;
+    try{
+      const n=Math.floor(c.sampleRate*dur);
+      const buf=c.createBuffer(1,n,c.sampleRate);
+      const dt=buf.getChannelData(0);
+      for(let i=0;i<n;i++)dt[i]=(Math.random()*2-1)*(1-i/n);
+      const src=c.createBufferSource();src.buffer=buf;
+      const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=q||1;
+      const g=c.createGain();
+      g.gain.setValueAtTime(vol||0.14,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+      src.connect(bp);bp.connect(g);g.connect(c.destination);
+      src.start();
+    }catch(e){}
+  },
+  hit(precise){
+    this.noise(0.14,1500,1.1,0.16);
+    this.tone(precise?1320:980,0.34,'triangle',0.13,precise?520:340);
+    this.tone(precise?1980:1470,0.22,'sine',0.06,880);
+    if(precise)setTimeout(()=>this.tone(2340,0.36,'sine',0.075,2760),70);
+  },
+  great(){
+    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>this.tone(f,0.42,'sine',0.08),i*80));
+    this.noise(0.2,2400,1.4,0.1);
+  },
+  dmg(){this.tone(240,0.4,'sawtooth',0.1,110);this.noise(0.16,700,0.9,0.11);},
+  keep(){this.tone(300,0.22,'sine',0.07,220);},
+  brk(){
+    this.noise(0.5,2600,0.7,0.17);
+    this.tone(300,0.7,'sawtooth',0.12,70);
+    setTimeout(()=>this.noise(0.34,1400,0.8,0.12),90);
+  },
+  coin(){this.tone(1320,0.16,'sine',0.09,1760);setTimeout(()=>this.tone(1760,0.3,'sine',0.08,2200),100);},
+  ui(){this.tone(880,0.1,'sine',0.05,1180);},
+  bad(){this.tone(180,0.5,'square',0.09,90);}
+};
+
+/* SECTION: effects */
+function clearFloats(){
+  const st=$('stage');
+  if(!st)return;
+  const fs=st.querySelectorAll('.float');
+  for(let i=0;i<fs.length;i++)if(fs[i].parentNode)fs[i].parentNode.removeChild(fs[i]);
+}
+function floatText(text,color,small){
+  const st=$('stage');
+  if(!st)return;
+  const smalls=st.querySelectorAll('.float.small').length;
+  const mains=st.querySelectorAll('.float:not(.small)').length;
+  const d=txt('div','float'+(small?' small':''),text);
+  d.style.color=color||'#e9f3f6';
+  if(small){
+    d.style.top=(58+(smalls>2?6:0))+'%';
+    d.style.left=([50,28,72][smalls%3])+'%';
+  }else{
+    d.style.top='30%';
+    d.style.left=([50,26,74][mains%3])+'%';
+  }
+  st.appendChild(d);
+  setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d);},1900);
+}
+function sparks(n,colors){
+  if(REDUCED)return;
+  const st=$('stage');
+  for(let i=0;i<n;i++){
+    const s=txt('i','spark');
+    const ang=Math.random()*Math.PI*2;
+    const dist=44+Math.random()*92;
+    s.style.setProperty('--dx',(Math.cos(ang)*dist).toFixed(1)+'px');
+    s.style.setProperty('--dy',(Math.sin(ang)*dist*0.72-16).toFixed(1)+'px');
+    s.style.background=colors[i%colors.length];
+    s.style.boxShadow='0 0 9px '+colors[i%colors.length];
+    s.style.left=(46+Math.random()*8)+'%';
+    s.style.top=(52+Math.random()*10)+'%';
+    s.style.animationDuration=(0.55+Math.random()*0.55).toFixed(2)+'s';
+    st.appendChild(s);
+    setTimeout(()=>{if(s.parentNode)s.parentNode.removeChild(s);},1250);
+  }
+}
+function ring(color){
+  if(REDUCED)return;
+  const r=txt('i','ring');
+  if(color){r.style.borderColor=color;}
+  $('stage').appendChild(r);
+  setTimeout(()=>{if(r.parentNode)r.parentNode.removeChild(r);},780);
+}
+function flash(){
+  if(REDUCED)return;
+  const f=txt('i','flash');
+  $('stage').appendChild(f);
+  setTimeout(()=>{if(f.parentNode)f.parentNode.removeChild(f);},460);
+}
+function shakeStage(bad){
+  const st=$('stage');
+  st.classList.remove('hit','bad');
+  void st.offsetWidth;
+  if(bad)st.classList.add('bad');
+  st.classList.add('hit');
+}
+function impact(precise){
+  flash();
+  ring(precise?'#f5c451':'#2ff3d0');
+  sparks(precise?20:13,['#ffd27a','#ff9a3c',precise?'#fff3cf':'#2ff3d0','#ff4d6a']);
+}
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2100);
+}
+function animateValue(target){
+  const el=$('weapon-value'),wrap=$('value-wrap');
+  cancelAnimationFrame(valueRaf);
+  const from=shownValue;
+  if(from===target){el.textContent=fmtV(target);el.title=fmt(target);return;}
+  if(REDUCED){shownValue=target;el.textContent=fmtV(target);el.title=fmt(target);return;}
+  const t0=performance.now(),dur=820;
+  wrap.classList.remove('pop');void wrap.offsetWidth;wrap.classList.add('pop');
+  const step=t=>{
+    const k=Math.min(1,(t-t0)/dur);
+    const e=1-Math.pow(1-k,3);
+    shownValue=Math.round(from+(target-from)*e);
+    el.textContent=fmtV(shownValue);
+    el.title=fmt(shownValue);
+    if(k<1)valueRaf=requestAnimationFrame(step);
+  };
+  valueRaf=requestAnimationFrame(step);
+}
+
+/* SECTION: rhythm */
+function rhythmTick(ts){
+  if(!rhythm.running)return;
+  if(!rhythm.last)rhythm.last=ts;
+  let dt=(ts-rhythm.last)/1000;
+  rhythm.last=ts;
+  if(dt>0.12)dt=0.12;
+  rhythm.pos+=rhythm.dir*rhythm.speed*dt;
+  if(rhythm.pos>=1){rhythm.pos=1;rhythm.dir=-1;}
+  else if(rhythm.pos<=0){rhythm.pos=0;rhythm.dir=1;}
+  const cur=$('rhythm-cursor');
+  if(cur)cur.style.left=(rhythm.pos*100).toFixed(2)+'%';
+  const z=inZone();
+  const label=!S.cur?'待机':(S.cur.fury>0?'入神 · 火候全开':(z?'火候正好！':'等待火候'));
+  if(label!==rhythm.label){
+    rhythm.label=label;
+    const st=$('rhythm-state');
+    if(st){st.textContent=label;st.style.color=z?'#f5c451':'';}
+  }
+  const hot=z&&!!S.cur;
+  if(hot!==rhythm.hot){
+    rhythm.hot=hot;
+    const hb=$('btn-hammer');
+    if(hb)hb.classList.toggle('hot',hot);
+  }
+  if(rhythm.wasIn===null)rhythm.wasIn=z;
+  else if(rhythm.wasIn!==z){
+    rhythm.wasIn=z;
+    if($('scr-game').classList.contains('active')&&!anyModal()){
+      renderProb();renderActions();
+      if(z&&S.cur&&!S.over)A.tone(1560,0.1,'sine',0.035,1860);
+    }
+  }
+  rhythm.raf=requestAnimationFrame(rhythmTick);
+}
+function shouldRhythm(){
+  return !!S.cur&&!S.over&&!document.hidden&&
+    $('scr-game').classList.contains('active')&&
+    $('page-forge').classList.contains('active')&&!tipShowing&&!anyModal();
+}
+function resumeRhythm(){
+  if(rhythm.running||!shouldRhythm())return;
+  rhythm.running=true;
+  rhythm.last=0;rhythm.wasIn=null;rhythm.label=null;rhythm.hot=null;
+  const cur=$('rhythm-cursor');
+  if(cur)cur.style.left=(rhythm.pos*100).toFixed(2)+'%';
+  rhythm.raf=requestAnimationFrame(rhythmTick);
+}
+function pauseRhythm(){
+  if(!rhythm.running&&!rhythm.raf)return;
+  rhythm.running=false;
+  cancelAnimationFrame(rhythm.raf);
+  rhythm.raf=0;
+}
+function stopRhythm(){pauseRhythm();}
+function syncRhythm(){if(shouldRhythm())resumeRhythm();else pauseRhythm();}
+function startRhythm(){
+  resetZone();
+  applyZone();
+  pauseRhythm();
+  resumeRhythm();
+}
+function applyZone(){
+  const z=$('rhythm-zone');
+  z.style.left=((rhythm.center-rhythm.width/2)*100).toFixed(2)+'%';
+  z.style.width=(rhythm.width*100).toFixed(2)+'%';
+}
+
+/* SECTION: render */
+const HUD={};
+function initHud(){
+  const day=$('cell-day');
+  clear(day);
+  const di=icon('day');di.style.width='15px';di.style.height='15px';
+  day.appendChild(di);
+  day.appendChild(txt('span',null,'第 '));
+  HUD.day=txt('b',null,'1');
+  day.appendChild(HUD.day);
+  day.appendChild(txt('span',null,' 日'));
+  const cell=(id,ic,label)=>{
+    const c=$(id);clear(c);
+    const i=icon(ic);i.style.width='15px';i.style.height='15px';
+    c.appendChild(i);
+    c.appendChild(txt('span','hud-lbl',label+' '));
+    const b=txt('b',null,'0');c.appendChild(b);c.title=label;return b;
+  };
+  HUD.coin=cell('cell-coin','coin','晶币');
+  HUD.scrap=cell('cell-scrap','scrap','残铁');
+  HUD.fail=$('hud-fail');
+}
+function renderAll(){
+  renderHud();renderOrder();renderStage();renderInfo();renderProb();
+  renderActions();renderBlanks();renderItems();renderBoons();renderLog();renderStorage();save();syncRhythm();
+}
+function renderHud(){
+  HUD.day.textContent=String(S.day);
+  HUD.coin.textContent=fmtC(S.coins);
+  HUD.scrap.textContent=fmtC(S.scrap);
+  HUD.fail.textContent=String(S.fail);
+}
+function renderOrder(){
+  const t=targetOf(S.day);
+  const cl=clientOf(S.day);
+  $('order-target').textContent=fmtC(t);
+  $('order-client').textContent='委托方 · '+cl.name+'（'+cl.want+'）';
+  const v=weaponValue(S.cur);
+  const bar=$('order-bar');
+  bar.style.width=clamp(v/t*100,0,100)+'%';
+  bar.classList.toggle('ok',v>=t);
+  const sub=$('order-sub');
+  clear(sub);
+  if(!S.cur){
+    sub.appendChild(txt('span',null,'手里没有兵器 — 先取一枚武器胚子入炉。'));
+  }else if(v>=t){
+    const s=txt('span');
+    s.appendChild(txt('span',null,'已达标，超出 '));
+    s.appendChild(txt('b',null,fmtC(v-t)));
+    s.appendChild(txt('span',null,' 晶 · 交付可得 '+fmtC(Math.floor(v*0.4*(1+0.25*boon('greed'))))+' 晶币'));
+    sub.appendChild(s);
+  }else{
+    const s=txt('span');
+    s.appendChild(txt('span',null,'还差 '));
+    s.appendChild(txt('b',null,fmtC(t-v)));
+    s.appendChild(txt('span',null,' 晶 · 继续落锤提升强化等级'));
+    sub.appendChild(s);
+  }
+}
+const BOON_KEYS=Object.keys(BOONS);
+let boonsSig=null;
+function renderBoons(){
+  const sig=BOON_KEYS.map(k=>boon(k)).join(',')+'|'+(S.cur?1:0);
+  if(sig===boonsSig)return;
+  boonsSig=sig;
+  const wrap=$('boons');
+  clear(wrap);
+  $('boon-count').textContent=boonCount()+' 道';
+  $('kit-boon-count').textContent=boonCount();
+  if(!boonCount()){
+    wrap.appendChild(txt('span','tip',S.cur?'本器入神结束后三选一；换胚子、碎刀或交付后铭文消失。':'取武器胚子入炉后，入神结束可三选一铭文（只刻在当前兵器上）。'));
+    return;
+  }
+  BOON_KEYS.forEach(k=>{
+    const n=boon(k);
+    if(!n)return;
+    const b=document.createElement('button');
+    b.className='chip on';
+    b.appendChild(icon(BOONS[k].icon));
+    b.appendChild(txt('span',null,BOONS[k].name+' '));
+    b.appendChild(txt('span','num','×'+n));
+    b.setAttribute('title',BOONS[k].desc);
+    b.addEventListener('click',()=>toast(BOONS[k].name+'：'+BOONS[k].desc));
+    wrap.appendChild(b);
+  });
+}
+let artSig=null;
+function ensureEmbers(){
+  const st=$('stage');
+  if(st.querySelector('.ember'))return;
+  for(let i=0;i<8;i++){
+    const e=txt('i','ember');
+    e.style.left=(10+i*10.5)+'%';
+    e.style.animationDelay=(i*0.47).toFixed(2)+'s';
+    e.style.animationDuration=(3.3+i*0.26).toFixed(2)+'s';
+    st.appendChild(e);
+  }
+}
+function renderStage(){
+  const c=S.cur;
+  const artKey=c?(c.id+'|'+c.level):'anvil';
+  if(artKey!==artSig){
+    artSig=artKey;
+    const art=$('weapon-art');
+    clear(art);
+    art.appendChild(c?buildWeaponSVG(c):buildAnvilSVG());
+  }
+  const st=$('stage');
+  st.classList.toggle('fury',!!(c&&c.fury>0));
+  const tier=c?tierOf(c):-1;
+  st.classList.toggle('tier3',tier===3);
+  st.classList.toggle('tier4',tier>=4);
+  $('rhythm-panel').classList.toggle('fury',!!(c&&c.fury>0));
+  const hint=$('stage-hint');
+  clear(hint);
+  if(!c){
+    hint.appendChild(txt('span',null,'锻台空置 · '));
+    hint.appendChild(txt('b',null,'取一枚武器胚子开锻'));
+  }else if(c.fury>0){
+    hint.appendChild(txt('span',null,'入神中 · 余 '));
+    hint.appendChild(txt('b',null,c.fury+' 锤免伤'));
+    hint.appendChild(txt('span',null,' · 不耗炉火'));
+  }else if(c.streak>=3){
+    hint.appendChild(txt('span',null,'三连成势 · '));
+    hint.appendChild(txt('b',null,'下一锤必中'));
+  }else{
+    hint.appendChild(txt('span',null,'已敲 '+c.hits+' 锤 · 还差 '));
+    hint.appendChild(txt('b',null,Math.max(0,c.nextFury-c.hits)));
+    hint.appendChild(txt('span',null,' 锤入神'));
+  }
+  const cb=$('combo-badge'),hb=$('hits-badge');
+  if(c&&c.streak>0){cb.classList.remove('hidden');cb.textContent='连成 ×'+c.streak;}
+  else cb.classList.add('hidden');
+  if(c){hb.classList.remove('hidden');hb.textContent='第 '+c.hits+' 锤';}
+  else hb.classList.add('hidden');
+  ensureEmbers();
+}
+function renderInfo(){
+  const nameEl=$('weapon-name'),lvEl=$('weapon-lv'),v=weaponValue(S.cur);
+  if(!S.cur){
+    nameEl.textContent='未取武器胚子';
+    lvEl.textContent='';
+    cancelAnimationFrame(valueRaf);
+    valueRaf=0;shownValue=0;
+    $('weapon-value').textContent='0';
+    return;
+  }
+  const w=findW(S.cur.id);
+  nameEl.textContent=w.name;
+  clear(lvEl);
+  lvEl.appendChild(txt('span','tier',TIERS[tierOf(S.cur)].name));
+  lvEl.appendChild(txt('span',null,' · 强化 +'+S.cur.level));
+  if(S.cur.fury>0)lvEl.appendChild(txt('em',null,' · 入神 '+S.cur.fury));
+  else if(S.cur.streak>=3)lvEl.appendChild(txt('em',null,' · 三连成势'));
+  if(S.cur.scars>0)lvEl.appendChild(txt('em',null,' · 伤痕 '+S.cur.scars+' 层'));
+  if(v!==shownValue)animateValue(v);
+}
+const PROB_LEGEND={};
+function initProbLegend(){
+  const wrap=$('prob-legend');
+  clear(wrap);
+  OUTS.forEach(k=>{
+    const sp=txt('span');
+    const d=txt('i','dot');d.style.background=OUT_COLOR[k];
+    sp.appendChild(d);
+    const t=txt('span',null,OUT_NAME[k]+' —');
+    PROB_LEGEND[k]=t;
+    sp.appendChild(t);
+    wrap.appendChild(sp);
+  });
+}
+function probNote(c,pc){
+  const bits=[];
+  if(c.fury>0)bits.push('入神：不耗炉火，失败转成功');
+  else if(c.streak>=3)bits.push('三连成势：这一锤必定成功或大成功');
+  else if(!S.hadSuccess&&S.totalHits<3)bits.push('炉神庇佑：开局前三锤不碎');
+  else {const n=conversionNote(c);if(n)bits.push(n);}
+  if(pc.br>25)bits.push('破坏率已过 25% — 见好就收，还是再搏一锤？');
+  if(!bits.length)bits.push('敲满 '+c.nextFury+' 锤进入入神；入神结束三选一铭文。');
+  return bits.join(' · ');
+}
+function renderProb(){
+  const precise=inZone();
+  const fury=!!(S.cur&&S.cur.fury>0);
+  $('prob-mode').textContent=fury?'入神 · 失败 0%':(precise?'火候精准 · 破坏减半':'真实签池');
+  const note=$('prob-note');
+  if(!S.cur){
+    OUTS.forEach(k=>{
+      const s=$('pb-'+k);s.style.flexGrow='1';s.textContent='';
+      if(PROB_LEGEND[k])PROB_LEGEND[k].textContent=OUT_NAME[k]+' —';
+    });
+    note.textContent='取武器胚子后显示实时概率；火候条游标进入金色窗口时落锤，破坏率减半。';
+    return;
+  }
+  const pc=pctSet(effectiveProb(S.cur,precise));
+  OUTS.forEach(k=>{
+    const seg=$('pb-'+k);
+    seg.style.flexGrow=String(pc[k]<=0?0:Math.max(pc[k],1.4));
+    seg.textContent=pc[k]>=20?(OUT_NAME[k]+' '+pc[k]+'%'):(pc[k]>=4?pc[k]+'%':'');
+    if(PROB_LEGEND[k])PROB_LEGEND[k].textContent=OUT_NAME[k]+' '+pc[k]+'%';
+  });
+  note.textContent=probNote(S.cur,pc);
+}
+function renderActions(){
+  const noCur=!S.cur,over=S.over;
+  const fury=!!S.cur&&S.cur.fury>0;
+  const bh=$('btn-hammer');
+  if(!noCur&&!fury&&S.fuel<1)featureTip('fuel','炉火耗尽','炉火是每锤的消耗。去坊市买霓虹冷却剂，或换一把武器胚子重新开炉。','forge');
+  bh.disabled=noCur||over||boonQueued||(!fury&&S.fuel<1);
+  $('hammer-sub').textContent=over?'本局已结束 · 回首页再开一炉':
+    (boonQueued?'铭文待选 · 选完继续':
+      (noCur?'先取武器胚子':(fury?'入神中 · 不耗炉火 · 不受伤':
+        (S.fuel<1?'炉火耗尽 · 去坊市补货':'炉火 '+S.fuel+'/'+fuelMax()+' · 火候入窗精准'))));
+  const bd=$('btn-deliver'),lb=$('deliver-label'),tag=$('deliver-tag');
+  bd.disabled=noCur||over||fury||boonQueued;
+  const v=weaponValue(S.cur),t=targetOf(S.day);
+  const ok=!!S.cur&&v>=t&&!over&&!fury&&!boonQueued;
+  bd.classList.toggle('ready',ok);
+  bd.classList.remove('warnpulse');
+  let tagText='',tagCls='';
+  if(ok){
+    const br=effectiveProb(S.cur,inZone()).br;
+    if(br>0.25){
+      tagText='已达标 · 破坏 '+Math.round(br*100)+'% · 见好就收？';
+      tagCls='ok-tag';bd.classList.add('warnpulse');
+    }else{
+      tagText='达标 · 交付得 '+fmtC(Math.floor(v*0.4*(1+0.25*boon('greed'))))+' 晶币';
+      tagCls='ok-tag';
+    }
+  }else if(S.cur&&!over&&!boonQueued){
+    const br=effectiveProb(S.cur,inZone()).br;
+    if(br>0.25){
+      tagText='见好就收 · 破坏 '+Math.round(br*100)+'%';
+      tagCls='warn-tag';bd.classList.add('warnpulse');
+    }
+  }
+  lb.textContent=over?'本局已结束':(boonQueued?'铭文待选':(fury?'入神中 · 先敲完':'交付委托'));
+  tag.className=tagText?tagCls:'hidden';
+  if(tagText)tag.textContent=tagText;
+}
+let blanksSig=null;
+function renderBlanks(){
+  const sig=S.unlocked.join(',')+'|'+(S.cur?S.cur.id:'')+
+    '|'+(S.cur&&S.cur.fury>0?'f':'n')+'|'+(S.over?1:0)+'|'+(boonQueued?'q':'');
+  if(sig===blanksSig)return;
+  blanksSig=sig;
+  const bw=$('blanks');
+  clear(bw);
+  WEAPONS.forEach(w=>{
+    const on=S.unlocked.indexOf(w.id)>=0;
+    const b=document.createElement('button');
+    b.dataset.id=w.id;
+    if(on){
+      b.className='chip'+(S.cur&&S.cur.id===w.id?' on':'');
+      b.appendChild(icon('hammer'));
+      b.appendChild(txt('span',null,w.name+' '));
+      b.appendChild(txt('span','num','底 '+fmtC(w.base)));
+      b.disabled=S.over||boonQueued||!!(S.cur&&S.cur.fury>0);
+      b.addEventListener('click',()=>pickBlank(w.id));
+    }else{
+      b.className='chip locked';
+      b.appendChild(txt('span','lock','未解锁'));
+      b.appendChild(txt('span',null,w.name+' '));
+      b.appendChild(txt('span','num',fmtC(unlockPrice(w))+' 晶'));
+      b.appendChild(txt('span','buy','购买'));
+      b.disabled=S.over||boonQueued||!!(S.cur&&S.cur.fury>0);
+      b.setAttribute('title','购买并解锁「'+w.name+'」');
+      b.addEventListener('click',()=>buyBlank(w.id));
+    }
+    bw.appendChild(b);
+  });
+}
+let itemsSig=null;
+function fillConsum(id){
+  const cw=$(id);
+  clear(cw);
+  let owned=0;
+  Object.keys(CONSUM).forEach(k=>{
+    const n=S.consum[k]||0;
+    if(n>0)owned++;
+    const c=CONSUM[k];
+    const b=document.createElement('button');
+    b.className='chip'+(n>0?(c.active?' on':' passive'):'');
+    b.appendChild(icon(k==='neon'?'neon':k));
+    b.appendChild(txt('span',null,c.name+' '));
+    b.appendChild(txt('span','num','×'+n+(c.active?'':' 自动')));
+    b.setAttribute('title',c.desc);
+    if(!n||S.over||boonQueued)b.disabled=true;
+    if(n&&c.active&&!S.over&&!boonQueued)b.addEventListener('click',()=>useConsum(k));
+    else b.addEventListener('click',()=>toast(c.name+'：'+c.desc));
+    cw.appendChild(b);
+  });
+  return owned;
+}
+function fillRelics(id){
+  const rw=$(id);
+  clear(rw);
+  if(!S.relics.length)rw.appendChild(txt('span','tip','还没有遗物 — 碎刀留下的残铁可在坊市商人处兑换。'));
+  S.relics.forEach(k=>{
+    const b=document.createElement('button');
+    b.className='chip on';
+    b.appendChild(icon(k));
+    b.appendChild(txt('span',null,RELICS[k].name));
+    b.addEventListener('click',()=>toast(RELICS[k].name+'：'+RELICS[k].desc));
+    rw.appendChild(b);
+  });
+}
+function renderItems(){
+  const sig=Object.keys(CONSUM).map(k=>S.consum[k]||0).join(',')+
+    '|'+S.relics.join(',')+'|'+(S.over?1:0)+'|'+(boonQueued?'q':'');
+  if(sig===itemsSig)return;
+  itemsSig=sig;
+  const owned=fillConsum('item-consumables');
+  fillConsum('forge-consumables');
+  $('item-consum-hint').textContent='持有 '+owned+' 种 · 点击使用';
+  $('forge-consum-hint').textContent=owned+' 种';
+  $('item-relic-count').textContent=S.relics.length+'/8';
+  $('forge-relic-count').textContent=S.relics.length+'/8';
+  fillRelics('item-relics');
+  fillRelics('forge-relics');
+}
+function addRemain(c,gain){
+  S.storage.unshift({id:c.id,level:c.level,scrap:gain,day:S.day,ts:Date.now()});
+  if(S.storage.length>40)S.storage.length=40;
+  featureTip('storage-drop','碎刃入库','兵器碎裂后，断刃会留在仓库里。拆解断刃可以获得残铁。','forge');
+}
+function renderStorage(){
+  const list=$('storage-list');
+  if(!list)return;
+  clear(list);
+  if(!S.storage.length){
+    list.appendChild(txt('div','tip','暂无碎刃 · 爆刃或退货折断后会出现在这里。'));
+  }
+  S.storage.forEach((r,i)=>{
+    const w=findW(r.id);
+    const card=txt('div','storage-card');
+    const main=txt('div','storage-main');
+    main.appendChild(txt('div','storage-name',(w?w.name:'断刃')+' · 强化 +'+r.level));
+    main.appendChild(txt('div','storage-sub','第 '+r.day+' 日碎裂 · 残铁 '+fmtC(r.scrap)));
+    const b=document.createElement('button');
+    b.className='btn small';
+    b.textContent='拆解';
+    b.addEventListener('click',()=>salvageRemain(i));
+    card.appendChild(main);card.appendChild(b);
+    list.appendChild(card);
+  });
+  $('btn-salvage-all').disabled=!S.storage.length;
+}
+function salvageRemain(i){
+  const r=S.storage[i];
+  if(!r)return;
+  S.scrap+=r.scrap;
+  S.storage.splice(i,1);
+  log('仓库拆解 · 残铁 +'+r.scrap);
+  featureTip('salvage','拆解碎刃','拆解会把碎刃变成残铁；残铁可以在坊市兑换遗物。','storage');
+  A.coin();
+  renderAll();
+  toast('拆解完成 · 残铁 +'+r.scrap);
+}
+function salvageAll(){
+  if(!S.storage.length){toast('仓库是空的');return;}
+  const gain=S.storage.reduce((n,r)=>n+r.scrap,0);
+  S.storage=[];
+  S.scrap+=gain;
+  log('仓库全部拆解 · 残铁 +'+gain);
+  featureTip('salvage','拆解碎刃','拆解会把碎刃变成残铁；残铁可以在坊市兑换遗物。','storage');
+  A.coin();
+  renderAll();
+  toast('全部拆解 · 残铁 +'+gain);
+}
+let logSig=null;
+function renderLog(){
+  const sig=S.log.join('\u0001');
+  if(sig===logSig)return;
+  logSig=sig;
+  const lg=$('log');
+  clear(lg);
+  if(!S.log.length)lg.appendChild(txt('div',null,'炉芯低鸣，尚无记录。'));
+  S.log.forEach(x=>lg.appendChild(txt('div',null,x)));
+}
+function renderTitle(){
+  const art=$('title-art');
+  clear(art);
+  art.appendChild(buildWeaponSVG({id:'xuanyuan',level:11,hits:0,streak:0,dStreak:0,scars:0,fury:0,furyUsed:true,cornerUsed:false}));
+  const rec=$('title-record');
+  clear(rec);
+  const startBtn=$('btn-start');
+  const best=Math.max(S.best,S.cur?S.cur.level:0);
+  if(S.over){
+    startBtn.textContent='再开一炉';
+    rec.appendChild(txt('span',null,'上一局已结束：坚持 '+S.day+' 日 · 最高强化 +'+best+' · 累计估值 '+fmtC(S.total)));
+  }else{
+    startBtn.textContent=(S.cur||S.day>1)?'继续锻兵':'开炉锻兵';
+    if(S.best>0||S.day>1||S.cur){
+      rec.appendChild(txt('span',null,'存档：第 '+S.day+' 日 · 晶币 '+fmtC(S.coins)+
+        ' · 最高强化 +'+best+(boonCount()?' · 铭文 '+boonCount()+' 道':'')));
+    }
+  }
+  const rk=S.ranks.length;
+  if(rk)rec.appendChild(txt('div',null,'兵器榜已有 '+rk+' 条记录 · 榜首兵器估值 '+fmtC(S.ranks[0].value!=null?S.ranks[0].value:S.ranks[0].total)));
+}
+
+/* SECTION: game logic */
+function roll(p,c){
+  if(c.streak>=3){
+    log('三连成势 · 这一锤必中');
+    return Math.random()<0.5?'su':'gr';
+  }
+  const r=Math.random();
+  if(r<p.br)return 'br';
+  if(r<p.br+p.dm)return 'dm';
+  if(r<p.br+p.dm+p.ke)return 'ke';
+  if(r<p.br+p.dm+p.ke+p.su)return 'su';
+  return 'gr';
+}
+function hammer(){
+  if(S.over){toast('这一炉已结束，回首页再开一炉');return;}
+  if(!S.cur){toast('先从上方「武器胚子」取一枚');return;}
+  if(boonQueued){toast('先选一道本器铭文');return;}
+  const c=S.cur;
+  const inFury=c.fury>0;
+  featureTip('hammer','落锤','每锤耗 1 炉火。火候游标进入金窗时落锤，精准额外 +1 级，并让本锤破坏率减半。','forge');
+  if(!inFury&&S.fuel<1){
+    toast('炉芯能量耗尽 — 去坊市补货或换胚子');
+    return;
+  }
+  clearFloats();
+  const precise=inZone();
+  S.snap={cur:copyCur(c),fuel:S.fuel,consum:Object.assign({},S.consum),
+          scrapGain:0,broken:false,storageLen:S.storage.length,hadSuccess:S.hadSuccess,totalHits:S.totalHits,
+          best:S.best,preciseHits:S.preciseHits,breaks:S.breaks};
+  const p=prob(c,precise);
+  const promised=c.streak>=3;
+  let res=roll(p,c);
+  
+  if(promised)c.streak=0;
+
+  if(S.totalHits<3&&!S.hadSuccess){
+    if(res==='br'){res=(S.totalHits===2)?'su':'ke';log('炉神庇佑 · 头几锤不碎');}
+    else if(S.totalHits===2&&res!=='su'&&res!=='gr'){res='su';log('手感正热 · 第三锤必成');}
+  }
+  let note=null;
+  if(c.fury>0){
+    if(res==='br'||res==='dm'||res==='ke'){res='su';note='入神 · 失败转成功';}
+  }
+  if(res==='br'&&boon('ward')>0&&Math.random()<Math.min(0.5,0.08*boon('ward'))){
+    res='ke';note='定风铭文 · 破坏转维持';
+  }
+  if(res==='br'&&has('giant')&&c.dStreak>=2){res='dm';note='巨人脊骨 · 破坏转为损伤';}
+  if(res==='br'&&S.consum.anchor>0){S.consum.anchor--;res='ke';note='定风珠化风 · 破坏归零';}
+  if(res==='br'&&S.consum.scale>0){S.consum.scale--;res='ke';note='龙鳞碎裂 · 挡下破坏';}
+  if(res==='br'&&has('corner')&&!c.cornerUsed){c.cornerUsed=true;res='ke';note='不倒基石 · 挡下首次破坏';}
+  let bonus=0;
+  if((res==='su'||res==='gr')&&S.consum.whet>0){S.consum.whet--;bonus=1;note=(note?note+'；':'')+'磨刀石生效 · 额外 +1 级';}
+  if((res==='su'||res==='gr')&&has('chip')&&Math.random()<0.10){bonus+=1;note=(note?note+'；':'')+'芯片残卷 · 额外 +1 级';}
+  if(precise)bonus+=1+boon('edge');
+  if(note)log(note);
+
+  if(!inFury)S.fuel-=1;
+  c.hits++;
+  S.totalHits++;
+  if(precise){S.preciseHits++;impact(true);}else impact(false);
+
+  if(res==='br'){
+    const keepChance=clamp(0.28+0.08*boon('ward')+(has('pearl')?0.12:0)+(c.scars>0?0.04:0),0.15,0.65);
+    if(Math.random()<keepChance){
+      const lost=Math.min(3,c.level);
+      S.best=Math.max(S.best,c.level);
+      c.level=Math.max(0,c.level-lost);c.scars++;c.streak=0;c.dStreak++;
+      log('裂而不碎！刃身崩裂，胚子保住 · 强化 −'+lost+'，伤痕 +1');
+      floatText('裂而不碎 · 胚子保住','#ffd27a');
+      A.brk();shakeStage(true);sparks(16,['#ff4d6a','#ffd27a']);
+      renderAll();
+      toast('裂而不碎：武器胚子保住了，但强化跌落');
+      return;
+    }
+    const gain=Math.floor((5+2*c.level)*(1+0.5*boon('scrap')));
+    addRemain(c,gain);
+    S.breaks++;
+    S.snap.scrapGain=0;S.snap.broken=true;
+    S.best=Math.max(S.best,c.level);
+    const line=BREAK_LINES[Math.floor(Math.random()*BREAK_LINES.length)];
+    log('碎刀！'+line+' 断刃入库（残铁 '+gain+'，可拆解）');
+    floatText('碎刀 · 断刃入库','#ff4d6a');
+    A.brk();shakeStage(true);
+    sparks(26,['#ff4d6a','#ffd27a','#2ff3d0']);
+    S.cur=null;S.fuel=fuelMax();shownValue=0;
+    resetZone();applyZone();
+    renderAll();
+
+    if(!S.over)setTimeout(()=>toast('碎刀 — 断刃已入库，可在仓库拆解成残铁'),820);
+    return;
+  }
+  if(res==='dm'){
+    c.level=Math.max(0,c.level-2);
+    if(precise)c.level+=1+boon('edge');
+    c.streak=0;c.dStreak++;
+    if(has('pearl'))c.scars++;
+    if(has('seal')){c.level+=1;log('败王玉玺 · 损伤反得 +1 级');}
+    floatText('损伤 −2','#ffb765');
+    if(precise)floatText('火候精准 +'+(1+boon('edge')),'#f5c451',true);
+    log('损伤，强化 −2'+(precise?'，精准补 +'+(1+boon('edge')):'')+(has('pearl')?'，伤痕 '+c.scars+' 层':''));
+    A.dmg();
+  }else if(res==='ke'){
+    c.streak=0;
+    floatText('维持','#9fb3bd');
+    if(precise){c.level+=1+boon('edge');floatText('火候精准 +'+(1+boon('edge')),'#f5c451',true);log('维持原状，但火候精准 · 强化 +'+(1+boon('edge')));}
+    else log('维持原状，炉芯白烧一格');
+    A.keep();
+  }else if(res==='su'){
+    const add=1+bonus;
+    c.level+=add;c.streak++;c.dStreak=0;S.hadSuccess=true;
+    floatText('成功 +'+add,'#5fdc9a');
+    if(precise)floatText(PRECISE_LINES[Math.floor(Math.random()*PRECISE_LINES.length)],'#f5c451',true);
+    log('成功，强化 +'+add+'（连成 '+c.streak+'）');
+    A.hit(precise);
+  }else{
+    const add=2+Math.min(2,Math.floor(c.level/6))+bonus;
+    c.level+=add;c.streak++;c.dStreak=0;S.hadSuccess=true;
+    floatText('大成功 +'+add,'#f5c451');
+    if(precise)floatText('火候入神！','#2ff3d0',true);
+    log('大成功！强化 +'+add+'（连成 '+c.streak+'）');
+    A.great();
+    sparks(16,['#f5c451','#fff3cf','#2ff3d0']);
+  }
+  S.best=Math.max(S.best,c.level);
+  let entered=false;
+  if(c.fury<=0&&c.hits>=c.nextFury){
+    c.fury=5+2*boon('echo');
+    c.nextFury+=10;
+    entered=true;
+    featureTip('fury','入神','入神期间火候金框会铺满整条，每锤都算精准；不耗炉火、不受损伤，所有失败转成功。','forge');
+    log('入神 · '+c.fury+' 锤不耗炉火，且不受损伤');
+    floatText('入神！','#2ff3d0');
+    ring('#2ff3d0');
+    A.tone(1320,0.3,'sine',0.09,1760);
+  }
+  if(inFury&&!entered){
+    c.fury--;
+    if(c.fury<=0){c.fury=0;endFury(c);}
+  }
+  shakeStage(false);
+  resetZone();applyZone();
+  renderAll();
+}
+function endFury(c){
+  if(!c||S.cur!==c||S.over)return;
+  boonQueued=true;
+  log('入神结束 · 炉心凝出本器铭文');
+  floatText('入神结束','#2ff3d0');
+  setTimeout(()=>tryOpenBoon(c),420);
+}
+function tryOpenBoon(c){
+  if(!c||S.cur!==c||S.over){boonQueued=false;return;}
+  if(!$('scr-game').classList.contains('active')){boonQueued=false;return;}
+  if(anyModal())closeModals();
+  openBoon();
+}
+function boonChoices(){
+  const pool=BOON_KEYS.filter(k=>boon(k)<BOONS[k].max);
+  for(let i=pool.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const t=pool[i];pool[i]=pool[j];pool[j]=t;
+  }
+  return pool.slice(0,3);
+}
+function openBoon(){
+  if(S.over||!S.cur)return;
+  featureTip('boons','本器铭文','入神结束会三选一。铭文只刻在当前兵器上；换胚子、碎刀或交付后就会消失。','forge');
+  const choices=boonChoices();
+  if(!choices.length){
+    S.coins+=1200;
+    boonQueued=false;
+    log('铭文已满 · 炉心化作 1200 晶币');
+    renderAll();
+    toast('铭文已全部铭刻，炉心化作 1200 晶币');
+    return;
+  }
+  
+  clearFloats();
+  const list=$('boon-list');
+  clear(list);
+  choices.forEach(k=>{
+    const b=BOONS[k];
+    const card=document.createElement('button');
+    card.className='boon-card';
+    const ic=txt('div','bc-ic');
+    ic.appendChild(icon(b.icon));
+    const main=txt('div','bc-main');
+    main.appendChild(txt('div','bc-name',b.name));
+    main.appendChild(txt('div','bc-desc',b.desc));
+    const stack=txt('span','bc-stack','第 '+(boon(k)+1)+'/'+b.max+' 道');
+    card.appendChild(ic);card.appendChild(main);card.appendChild(stack);
+    card.appendChild(txt('span','bc-pick','择此铭文'));
+    card.addEventListener('click',()=>chooseBoon(k));
+    list.appendChild(card);
+  });
+  showModal('boon');
+  boonPending=true;
+  A.tone(720,0.35,'sine',0.08,1080);
+}
+function chooseBoon(k){
+  if(!boonPending||!BOONS[k]||!S.cur)return;
+  if(boon(k)>=BOONS[k].max)return;
+  S.cur.boons[k]=boon(k)+1;
+  if(k==='furnace')S.fuel=Math.min(fuelMax(),S.fuel+5);
+  if(k==='chrono'){resetZone();applyZone();}
+  boonPending=false;
+  boonQueued=false;
+  S.snap=null;
+  closeModals();
+  log('本器铭文 · '+BOONS[k].name+'（'+BOONS[k].desc+'）');
+  toast(BOONS[k].name+'：'+BOONS[k].desc);
+  A.tone(1040,0.4,'sine',0.09,1560);
+  renderAll();
+}
+function deliver(){
+  if(S.over){toast('本局已结束');return;}
+  if(S.cur&&S.cur.fury>0){toast('入神未结束 — 先敲完神意再交付');return;}
+  if(boonQueued){toast('先选一道本器铭文');return;}
+  if(!S.cur){toast('手里没有兵器可交付');return;}
+  const c=S.cur;
+  const makeRun=()=>({day:S.day,best:S.best,total:S.total,delivered:S.delivered,
+    breaks:S.breaks,precise:S.preciseHits,hits:S.totalHits,boons:boonCount(),
+    weapon:S.cur?findW(S.cur.id).name:'—',weaponId:S.cur?S.cur.id:'',level:S.best,ts:Date.now()});
+  let v=weaponValue(c);
+  const target=targetOf(S.day);
+  let doubled=false;
+  if(has('twin')&&Math.random()<0.2){v*=2;doubled=true;log('双生印 · 估值翻倍');}
+  if(v>=target){
+    const coin=Math.floor(v*0.4*(1+0.25*boon('greed')));
+    S.coins+=coin;S.total+=v;S.delivered++;
+    S.codex[c.id]=Math.max(S.codex[c.id]||0,c.level);
+    S.best=Math.max(S.best,c.level);
+    S.fail=0;
+    log('交付成功 · 估值 '+fmt(v)+(doubled?'（双生印翻倍）':'')+'，得晶币 '+coin);
+    const prevDay=S.day;
+    const rankData={day:prevDay,value:v,level:c.level,boons:boonCount(),
+      hits:S.totalHits,breaks:S.breaks,precise:S.preciseHits,
+      weapon:findW(c.id).name,weaponId:c.id};
+    S.cur=null;S.snap=null;shownValue=0;boonQueued=false;
+    S.day++;S.fuel=fuelMax();
+    floatText('+'+coin+' 晶币','#5fdc9a');
+    A.coin();
+    renderAll();
+    const cl=clientOf(S.day);
+    openShop('第 '+prevDay+' 日委托完成 · '+cl.name+' 已收货。第 '+S.day+' 日需值 '+
+      fmtC(targetOf(S.day))+' 晶，重新取武器胚子开锻。');
+    openRankName(rankData);
+    return;
+  }
+  S.fail++;
+  const failedRun=makeRun();
+  const saved=Math.random()<clamp(0.50+0.08*boon('ward')+(has('pearl')?0.12:0)+(c.scars>0?0.04:0),0.25,0.85);
+  log('委托不达标（'+fmt(v)+'/'+fmt(target)+'）· 违约 '+S.fail+'/3');
+  floatText('委托不达标 · 违约 '+S.fail+'/3','#ff4d6a');
+  A.bad();shakeStage(true);
+  featureTip('fail','失败结局','交付不达标时，兵器可能退货保胚，也可能被当场折断；锻造中的破坏也可能裂而不碎。','forge');
+  if(saved){
+    S.best=Math.max(S.best,c.level);
+    c.level=Math.max(0,c.level-2);c.scars++;c.streak=0;c.dStreak++;
+    log('胚子保住 · 退货留下裂痕，强化 −2，伤痕 +1');
+    toast('委托方退货 — 武器胚子保住了，但留下裂痕');
+  }else{
+    const gain=Math.floor((5+2*c.level)*(1+0.5*boon('scrap')));
+    addRemain(c,gain);S.breaks++;S.best=Math.max(S.best,c.level);
+    log('委托方当场折断兵器 — 断刃入库（残铁 '+gain+'，可拆解）');
+    toast('委托失败 — 断刃已入库，可在仓库拆解');
+    S.cur=null;S.snap=null;shownValue=0;S.fuel=fuelMax();
+    resetZone();applyZone();
+  }
+  if(S.fail>=3){
+    S.over=true;S.lastRun=failedRun;
+    renderAll();stopRhythm();gameOver();return;
+  }
+  renderAll();
+}
+function buyBlank(id){
+  const w=findW(id);
+  if(!w||S.unlocked.indexOf(id)>=0)return;
+  if(S.over){toast('本局已结束');return;}
+  if(boonQueued){toast('先选一道本器铭文');return;}
+  if(S.cur&&S.cur.fury>0){toast('入神未结束 — 先敲完神意');return;}
+  const price=unlockPrice(w);
+  if(S.coins<price){toast('晶币不足 · 需 '+fmtC(price));return;}
+  askConfirm('购买武器胚子','花费 '+fmtC(price)+' 晶币，提前解锁「'+w.name+'」？','购买',()=>{
+    if(S.coins<price){toast('晶币不足');return;}
+    S.coins-=price;
+    S.unlocked.push(id);
+    log('坊市购得武器胚子「'+w.name+'」（'+fmtC(price)+' 晶）');
+    save();renderAll();
+    A.tone(720,0.16,'triangle',0.06,1020);
+    featureTip('blank-buy','解锁武器胚子','花费晶币可以解锁未解锁的武器胚子。','blanks');
+    toast('已解锁「'+w.name+'」');
+  });
+}
+function pickBlank(id){
+  if(S.over){toast('本局已结束');return;}
+  if(S.cur&&S.cur.fury>0){toast('入神未结束 — 先敲完神意再换胚子');return;}
+  if(boonQueued){toast('先选一道本器铭文');return;}
+  if(S.cur&&S.cur.id===id){toast('手里已是这枚武器胚子');return;}
+  const go=()=>{
+    if(S.cur){
+      const back=2+S.cur.level;
+      S.scrap+=back;
+      log('「'+findW(S.cur.id).name+'」回炉重铸 · 残铁 +'+back);
+    }
+    S.cur=blank(id);S.fuel=fuelMax();S.snap=null;shownValue=0;boonQueued=false;
+    log('取「'+findW(id).name+'」入炉（底价 '+findW(id).base+'）');
+    resetZone();applyZone();startRhythm();
+    A.tone(660,0.18,'sine',0.07,880);
+    renderAll();
+    
+  };
+  if(S.cur&&S.cur.level>0){
+    askConfirm('回炉重铸','当前「'+findW(S.cur.id).name+' +'+S.cur.level+'」会回炉，返还残铁 '+
+      (2+S.cur.level)+'，换成新的武器胚子重新起锻。确定？','回炉重铸',go);
+  }else go();
+}
+function useConsum(k){
+  if(boonQueued)return;
+  if(!S.consum[k]||S.over)return;
+  if(k==='rewind'){
+    if(!S.snap){toast('没有可撤销的一锤');return;}
+    const sn=S.snap;
+    S.fuel=sn.fuel;
+    S.consum=Object.assign({},sn.consum);
+    S.hadSuccess=sn.hadSuccess;S.totalHits=sn.totalHits;S.best=sn.best;
+    S.preciseHits=sn.preciseHits;S.breaks=sn.breaks;
+    if(sn.storageLen!==undefined)S.storage.length=Math.min(S.storage.length,sn.storageLen);
+    if(sn.broken){
+      S.scrap=Math.max(0,S.scrap-sn.scrapGain);
+      shownValue=0;
+    }
+    S.cur=sn.cur?copyCur(sn.cur):null;
+    S.snap=null;
+    S.consum.rewind=Math.max(0,(S.consum.rewind||0)-1);
+    log('悔恨的发条 · 时光倒回上一锤'+(sn.broken?'，碎刀复原、断刃已移出仓库':''));
+    toast(sn.broken?'碎刀已复原，断刃移出仓库':'已撤销上一锤');
+    A.tone(760,0.42,'sine',0.09,1240);
+    renderAll();
+    return;
+  }
+  if(k==='star'){
+    if(!S.cur){toast('先取一枚武器胚子');return;}
+    const c=S.cur;
+    if(c.fury>0){toast('入神中，神意正盛 — 无需星屑');return;}
+    c.hits+=3;
+    S.consum.star--;
+    if(c.hits>=c.nextFury){
+      c.fury=5+2*boon('echo');
+      c.nextFury+=10;
+      log('冷却的星屑 · 命中入神，'+c.fury+' 锤不耗炉火');
+      floatText('入神！','#2ff3d0');ring('#2ff3d0');
+    }else{
+      log('冷却的星屑 · 入神进度 +3（还差 '+Math.max(0,c.nextFury-c.hits)+' 锤）');
+      floatText('入神进度 +3','#4aa8ff');
+    }
+    A.tone(1040,0.38,'sine',0.09,1620);
+    renderAll();
+    return;
+  }
+  if(k==='neon'){
+    if(!S.cur){toast('先取一枚武器胚子');return;}
+    const fm=fuelMax();
+    if(S.fuel>=fm){toast('炉火已满');return;}
+    S.consum.neon--;
+    S.fuel=Math.min(fm,S.fuel+6);
+    log('霓虹冷却剂 · 炉火 +6（'+S.fuel+'/'+fm+'）');
+    floatText('炉火 +6','#4aa8ff');
+    A.tone(520,0.3,'sine',0.08,900);
+    renderAll();
+    return;
+  }
+  toast(CONSUM[k].name+'：'+CONSUM[k].desc);
+}
+
+/* SECTION: shop & codex */
+function relicCostText(k){
+  const r=RELICS[k],parts=[];
+  if(r.coin)parts.push(r.coin+' 晶');
+  if(r.scrap)parts.push('残铁 '+r.scrap);
+  return parts.join(' + ');
+}
+function itemRow(name,desc,iconKey,sideNodes,owned){
+  const row=txt('div','item');
+  const ic=txt('div','ic');
+  ic.appendChild(icon(iconKey));
+  const main=txt('div','item-main');
+  const nm=txt('div','item-name',name);
+  if(owned)nm.appendChild(txt('span','own','已有'));
+  main.appendChild(nm);
+  main.appendChild(txt('div','item-desc',desc));
+  const side=txt('div','item-side');
+  sideNodes.forEach(n=>side.appendChild(n));
+  row.appendChild(ic);row.appendChild(main);row.appendChild(side);
+  return row;
+}
+function openCodex(){
+  renderCodex();
+  showPage('codex');
+  A.ui();
+}
+function openShop(desc){
+  if(S.over){toast('本局已结束');return;}
+  $('shop-desc').textContent=desc||'晶币买消耗品，残铁换遗物。';
+  renderShop();
+  showPage('shop');
+  A.ui();
+}
+function renderShop(){
+  const list=$('shop-list');
+  clear(list);
+  list.appendChild(txt('div','sec-title','消耗品 · 晶币 '+fmt(S.coins)));
+  Object.keys(CONSUM).forEach(k=>{
+    const c=CONSUM[k];
+    const b=document.createElement('button');
+    b.className='btn small gold';
+    b.style.width='auto';
+    b.textContent=c.price+' 晶';
+    if(S.coins<c.price||S.over)b.disabled=true;
+    b.addEventListener('click',()=>buyConsum(k));
+    list.appendChild(itemRow(c.name+' ×'+(S.consum[k]||0),c.desc,k,[b],false));
+  });
+  list.appendChild(txt('div','sec-title','锻坊遗物 '+S.relics.length+'/8 · 残铁 '+fmt(S.scrap)));
+  Object.keys(RELICS).forEach(k=>{
+    const r=RELICS[k],owned=has(k);
+    const side=[];
+    side.push(txt('div','cost',relicCostText(k)));
+    const b=document.createElement('button');
+    b.className='btn small cyan';
+    b.style.width='auto';
+    b.textContent=owned?'已得':'兑换';
+    const can=!owned&&S.relics.length<8&&S.scrap>=r.scrap&&S.coins>=r.coin&&!S.over;
+    if(!can)b.disabled=true;
+    b.addEventListener('click',()=>buyRelic(k));
+    side.push(b);
+    list.appendChild(itemRow(r.name,r.desc,k,side,owned));
+  });
+}
+function buyConsum(k){
+  const c=CONSUM[k];
+  if(S.coins<c.price||S.over)return;
+  S.coins-=c.price;S.consum[k]=(S.consum[k]||0)+1;
+  log('购入「'+c.name+'」');
+  A.coin();
+  renderShop();renderAll();
+}
+function buyRelic(k){
+  const r=RELICS[k];
+  if(has(k)||S.relics.length>=8||S.over)return;
+  if(S.scrap<r.scrap||S.coins<r.coin){toast('晶币或残铁不够');return;}
+  S.scrap-=r.scrap;S.coins-=r.coin;
+  S.relics.push(k);
+  log('换得遗物「'+r.name+'」');
+  toast(r.name+'：'+r.desc);
+  A.coin();
+  renderShop();renderAll();
+}
+function renderCodex(){
+  const list=$('codex-list');
+  clear(list);
+  WEAPONS.forEach(w=>{
+    const on=S.unlocked.indexOf(w.id)>=0;
+    const row=txt('div','codex-item');
+    const l=txt('div','cx-l');
+    const ic=txt('div','cx-ic');
+    ic.appendChild(icon(on?'scroll':'shop'));
+    l.appendChild(ic);
+    const tx=txt('div');
+    tx.appendChild(txt('span',null,on?w.name:'？？？'));
+    tx.appendChild(txt('span','cx-note',on?(w.note+' · 已解锁'):('未解锁 · 可在武器胚子页购买')));
+    l.appendChild(tx);
+    const r=txt('div','cx-r');
+    if(on){
+      r.appendChild(txt('div',null,'底价 '+fmt(w.base)));
+      const best=S.codex[w.id]||0;
+      const bb=txt('div');
+      bb.appendChild(txt('b',null,best>0?('交付最高 +'+best):'尚未交付'));
+      r.appendChild(bb);
+    }else r.appendChild(txt('div',null,'—'));
+    row.appendChild(l);row.appendChild(r);
+    list.appendChild(row);
+  });
+  const sum=txt('div','codex-item');
+  const sl=txt('div','cx-l');
+  const sic=txt('div','cx-ic');
+  sic.appendChild(icon('rank'));
+  sl.appendChild(sic);
+  const st=txt('div');
+  st.appendChild(txt('span',null,'铁匠战绩'));
+  st.appendChild(txt('span','cx-note','历史最高'));
+  sl.appendChild(st);
+  const sr=txt('div','cx-r');
+  sr.appendChild(txt('div',null,'最高强化 +'+S.best));
+  sr.appendChild(txt('div',null,'交付 '+S.delivered+' 次 · 碎刀 '+S.breaks+' 次'));
+  sr.appendChild(txt('div',null,'精准落锤 '+S.preciseHits+' 次'));
+  sum.appendChild(sl);sum.appendChild(sr);
+  list.appendChild(sum);
+}
+
+/* SECTION: rank & share */
+function rankTitle(day){
+  if(day>=25)return '星槎铸主';
+  if(day>=21)return '赛博神匠';
+  if(day>=17)return '霓虹宗师';
+  if(day>=13)return '百锻宗师';
+  if(day>=11)return '赛博刀圣';
+  if(day>=9)return '霓虹兵器师';
+  if(day>=7)return '百炼名家';
+  if(day>=5)return '坊市刀匠';
+  if(day>=3)return '炉前新火';
+  return '熄炉的学徒';
+}
+function sortRanks(){
+  S.ranks.sort((a,b)=>(b.value||0)-(a.value||0)||(b.day||0)-(a.day||0));
+  if(S.ranks.length>100)S.ranks=S.ranks.slice(0,100);
+}
+function addWeaponRank(data,name){
+  const nm=(name||'').trim().slice(0,12)||'无名铁匠';
+  S.name=nm;
+  const rec={name:nm,day:data.day,best:data.level,total:S.total,value:data.value,
+    level:data.level,delivered:S.delivered,breaks:data.breaks,precise:data.precise,
+    hits:data.hits,boons:data.boons,weapon:data.weapon,
+    weaponId:data.weaponId,ts:Date.now(),id:'r'+Date.now()+Math.floor(Math.random()*999)};
+  S.ranks.push(rec);
+  sortRanks();
+  save();
+  const idx=S.ranks.findIndex(r=>r.id===rec.id);
+  return {rec:rec,index:idx};
+}
+let pendingRank=null;
+function openRankName(data){
+  if(!data)return;
+  pendingRank=data;
+  $('rank-name-desc').textContent='「'+data.weapon+'」已交付，单件估值 '+fmtC(data.value)+' 晶。';
+  const box=$('rank-name-stats');
+  clear(box);
+  const a=txt('div');a.appendChild(txt('span',null,'强化'));a.appendChild(txt('b','go','+'+data.level));box.appendChild(a);
+  const b=txt('div');b.appendChild(txt('span',null,'交付日'));b.appendChild(txt('b',null,'第 '+data.day+' 日'));box.appendChild(b);
+  const c=txt('div');c.appendChild(txt('span',null,'本器铭文'));c.appendChild(txt('b','cy',String(data.boons||0)));box.appendChild(c);
+  $('rank-name-input').value=S.name||'';
+  showModal('rankname');
+  setTimeout(()=>{try{$('rank-name-input').focus();}catch(e){}},60);
+}
+function saveRankName(){
+  if(!pendingRank)return;
+  const nm=($('rank-name-input').value||'').trim().slice(0,12)||'无名铁匠';
+  const r=addWeaponRank(pendingRank,nm);
+  pendingRank=null;
+  closeModals();
+  if(r.index>=0){
+    lastRankId=r.rec.id;
+    toast('上榜成功 · 当前第 '+(r.index+1)+' 名');
+  }else{
+    toast('这把兵器未进前 100');
+  }
+}
+function skipRankName(){
+  pendingRank=null;
+  closeModals();
+  toast('本把兵器未上榜');
+}
+function renderRank(){
+  const list=$('rank-list');
+  clear(list);
+  if(!S.ranks.length){
+    list.appendChild(txt('p','tip','榜单还空着 — 交付第一把兵器后即可上榜。'));
+  }
+  S.ranks.slice(0,100).forEach((r,i)=>{
+    const row=txt('div','rank-row'+(i===0?' top1':i===1?' top2':i===2?' top3':'')+(r.id===lastRankId?' me':''));
+    row.appendChild(txt('div','rank-no',String(i+1)));
+    const main=txt('div','rank-main');
+    main.appendChild(txt('div','rank-name',r.name));
+    main.appendChild(txt('div','rank-sub','「'+(r.weapon||'—')+'」· 强化 +'+(r.level||r.best||0)+' · 第 '+(r.day||1)+' 日 · 铭文 '+(r.boons||0)+' 道'));
+    const val=txt('div','rank-val');
+    val.appendChild(txt('b',null,fmtC(r.value!=null?r.value:r.total)));
+    val.appendChild(txt('span',null,'兵器估值'));
+    row.appendChild(main);row.appendChild(val);
+    list.appendChild(row);
+  });
+  const me=$('rank-me');
+  clear(me);
+  const nm=(S.name||'无名铁匠');
+  const mine=S.ranks.filter(r=>r.name===nm);
+  if(mine.length){
+    const best=mine[0];
+    const idx=S.ranks.findIndex(r=>r.id===best.id);
+    const row=txt('div','rank-row me');
+    row.appendChild(txt('div','rank-no',idx>=0?'#'+(idx+1):'#'));
+    const main=txt('div','rank-main');
+    main.appendChild(txt('div','rank-name',nm+' · 最佳兵器'));
+    main.appendChild(txt('div','rank-sub','「'+(best.weapon||'—')+'」· 强化 +'+(best.level||best.best||0)+' · 第 '+(best.day||1)+' 日 · 上榜 '+mine.length+' 次'));
+    const val=txt('div','rank-val');
+    val.appendChild(txt('b',null,fmtC(best.value!=null?best.value:best.total)));
+    val.appendChild(txt('span',null,'兵器估值'));
+    row.appendChild(main);row.appendChild(val);
+    me.appendChild(row);
+  }else{
+    me.appendChild(txt('p','tip','还没有上榜兵器 — 交付一把达标的兵器就能留名。'));
+  }
+}
+let lastRankId='';
+function buildShareSVG(rec,index){
+  const W=540,H=900;
+  const svg=sv('svg',{xmlns:SVGNS,width:W,height:H,viewBox:'0 0 '+W+' '+H});
+  const defs=sv('defs');
+  const bg=sv('linearGradient',{id:'sbg',x1:'0',y1:'0',x2:'0',y2:'1'});
+  bg.appendChild(sv('stop',{offset:'0','stop-color':'#0b1219'}));
+  bg.appendChild(sv('stop',{offset:'0.55','stop-color':'#070c11'}));
+  bg.appendChild(sv('stop',{offset:'1','stop-color':'#120a12'}));
+  defs.appendChild(bg);
+  const gd=sv('linearGradient',{id:'sgd',x1:'0',y1:'0',x2:'1',y2:'0'});
+  gd.appendChild(sv('stop',{offset:'0','stop-color':'#fff8dc'}));
+  gd.appendChild(sv('stop',{offset:'0.5','stop-color':'#f5c451'}));
+  gd.appendChild(sv('stop',{offset:'1','stop-color':'#c9962c'}));
+  defs.appendChild(gd);
+  svg.appendChild(defs);
+  svg.appendChild(sv('rect',{x:0,y:0,width:W,height:H,fill:'url(#sbg)'}));
+  for(let i=0;i<16;i++){
+    svg.appendChild(sv('line',{x1:i*36,y1:0,x2:i*36,y2:H,stroke:'rgba(47,243,208,.07)','stroke-width':1}));
+  }
+  for(let i=0;i<26;i++){
+    svg.appendChild(sv('line',{x1:0,y1:i*36,x2:W,y2:i*36,stroke:'rgba(47,243,208,.05)','stroke-width':1}));
+  }
+  svg.appendChild(sv('rect',{x:16,y:16,width:W-32,height:H-32,fill:'none',stroke:'rgba(245,196,81,.45)','stroke-width':2}));
+  svg.appendChild(sv('rect',{x:24,y:24,width:W-48,height:H-48,fill:'none',stroke:'rgba(47,243,208,.22)','stroke-width':1}));
+
+  const seal=sv('rect',{x:W/2-92,y:52,width:184,height:34,rx:3,fill:'none',stroke:'#ff4d6a','stroke-width':1.6});
+  svg.appendChild(seal);
+  const st=sv('text',{x:W/2,y:75,'text-anchor':'middle','font-size':'15','letter-spacing':'6',fill:'#ff4d6a','font-family':'serif'});
+  st.textContent='霓虹长安 · 百锻堂';
+  svg.appendChild(st);
+
+  const t1=sv('text',{x:W/2,y:142,'text-anchor':'middle','font-size':'46','letter-spacing':'12',fill:'url(#sgd)','font-family':'serif','font-weight':'700'});
+  t1.textContent='百锻兵器谱';
+  svg.appendChild(t1);
+  const t2=sv('text',{x:W/2,y:170,'text-anchor':'middle','font-size':'11','letter-spacing':'4',fill:'#2ff3d0',opacity:'.8','font-family':'serif'});
+  t2.textContent='HUNDRED FORGE · CYBER GUOFENG';
+  svg.appendChild(t2);
+
+  
+  const gWrap=sv('g',{transform:'translate(150,180) scale(1)'});
+  const wid=(rec.weaponId&&findW(rec.weaponId).id===rec.weaponId)?rec.weaponId:'xuanyuan';
+  const wlv=clamp(Number(rec.level)||Number(rec.best)||10,0,14);
+  const wsvg=buildWeaponSVG({id:wid,level:wlv,hits:0,streak:0,dStreak:0,scars:0,fury:0,furyUsed:true,cornerUsed:false});
+  while(wsvg.firstChild)gWrap.appendChild(wsvg.firstChild);
+  svg.appendChild(gWrap);
+
+  const nm=sv('text',{x:W/2,y:560,'text-anchor':'middle','font-size':'30','letter-spacing':'4',fill:'#e9f3f6','font-family':'serif','font-weight':'600'});
+  nm.textContent=(rec.name||'无名铁匠');
+  svg.appendChild(nm);
+  const ti=sv('text',{x:W/2,y:592,'text-anchor':'middle','font-size':'16','letter-spacing':'6',fill:'#f5c451','font-family':'serif'});
+  ti.textContent='称号 · '+rankTitle(rec.day||1);
+  svg.appendChild(ti);
+
+  const rankTxt=sv('text',{x:W/2,y:646,'text-anchor':'middle','font-size':'22','letter-spacing':'2',fill:'#2ff3d0','font-family':'serif'});
+  rankTxt.textContent=(index>=0)?('兵器榜 第 '+(index+1)+' 名'):('兵器估值 '+fmt(rec.value!=null?rec.value:(rec.total||0)));
+  svg.appendChild(rankTxt);
+
+  const rows=[
+    ['坚持天数',(rec.day||0)+' 日'],
+    ['最高强化','+'+(rec.best||0)],
+    ['兵器估值',fmt(rec.value!=null?rec.value:(rec.total||0))],
+    ['交付次数',(rec.delivered||0)+' 次'],
+    ['碎刀次数',(rec.breaks||0)+' 次'],
+    ['本器铭文',(rec.boons||0)+' 道'],
+    ['精准落锤',(rec.precise||0)+' 次']
+  ];
+  rows.forEach((r,i)=>{
+    const y=672+i*24;
+    svg.appendChild(sv('line',{x1:70,y1:y+8,x2:W-70,y2:y+8,stroke:'rgba(139,160,172,.2)','stroke-width':1,'stroke-dasharray':'3 5'}));
+    const a=sv('text',{x:74,y:y+4,'font-size':'14',fill:'#8ba0ac','letter-spacing':'2','font-family':'serif'});
+    a.textContent=r[0];
+    svg.appendChild(a);
+    const b=sv('text',{x:W-74,y:y+4,'text-anchor':'end','font-size':'17',fill:'#f5c451','font-family':'serif','font-weight':'600'});
+    b.textContent=r[1];
+    svg.appendChild(b);
+  });
+  const ft=sv('text',{x:W/2,y:H-56,'text-anchor':'middle','font-size':'12','letter-spacing':'3',fill:'#5f7480','font-family':'serif'});
+  ft.textContent='一锤定富贵 · 再搏恐成灰';
+  svg.appendChild(ft);
+  return svg;
+}
+let shareDataUrl='';
+let sharePng='';
+function buildShare(rec,index){
+  const wrap=$('share-preview');
+  clear(wrap);
+  const svg=buildShareSVG(rec,index);
+  wrap.appendChild(svg);
+  shareDataUrl='';
+  try{
+    const str=new XMLSerializer().serializeToString(svg);
+    shareDataUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+  }catch(e){shareDataUrl='';}
+  return svg;
+}
+function prepareSharePng(svg){
+  sharePng='';
+  if(!svg)return;
+  svgToPng(svg,u=>{if(u)sharePng=u;});
+}
+function currentRunRec(){
+  return {name:S.name||'无名铁匠',day:S.day,best:S.best,total:S.total,value:S.total,
+    delivered:S.delivered,precise:S.preciseHits,breaks:S.breaks,
+    boons:(S.lastRun&&S.lastRun.boons)||boonCount(),
+    weapon:S.cur?findW(S.cur.id).name:(S.lastRun?S.lastRun.weapon:'—'),
+    weaponId:S.cur?S.cur.id:(S.lastRun?S.lastRun.weaponId:''),
+    level:S.best,ts:Date.now()};
+}
+function openShare(rec,index){
+  if(!rec)rec=currentRunRec();
+  featureTip('share','战报图','战报会生成一张兵器榜图片，可保存或分享。','rank');
+  const svg=buildShare(rec,index);
+  showModal('share');
+  window._shareSvg=svg;window._shareRec=rec;window._shareIdx=index;
+  prepareSharePng(svg);
+}
+function svgToPng(svg,cb){
+  try{
+    const str=new XMLSerializer().serializeToString(svg);
+    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const W=540,H=900,SCALE=2;
+        const cv=document.createElement('canvas');
+        cv.width=W*SCALE;cv.height=H*SCALE;
+        const cx=cv.getContext('2d');
+        cx.fillStyle='#070c11';
+        cx.fillRect(0,0,cv.width,cv.height);
+        cx.drawImage(img,0,0,cv.width,cv.height);
+        cb(cv.toDataURL('image/png'));
+      }catch(e){cb('');}
+    };
+    img.onerror=()=>cb('');
+    img.src=url;
+  }catch(e){cb('');}
+}
+function shareText(rec,index){
+  const d=new Date(rec.ts||Date.now());
+  return '【百锻兵器谱】我在霓虹长安打铁 '+
+    (rec.day||1)+' 日，最高强化 +'+(rec.best||0)+'，兵器估值 '+fmt(rec.value!=null?rec.value:(rec.total||0))+
+    '，本器铭文 '+(rec.boons||0)+' 道，精准落锤 '+(rec.precise||0)+' 次'+(index>=0?('，兵器榜第 '+(index+1)+' 名'):'')+
+    '。称号：'+rankTitle(rec.day||1)+'。一锤定富贵，再搏恐成灰 —— 你能撑到第几日？ '+
+    d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();
+}
+function downloadPng(dataUrl,name){
+  try{
+    const a=document.createElement('a');
+    a.href=dataUrl;a.download=name;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{if(a.parentNode)a.parentNode.removeChild(a);},400);
+    return true;
+  }catch(e){return false;}
+}
+function systemShare(rec,index){
+  if(!rec){toast('还没有战报');return;}
+  const text=shareText(rec,index);
+  const svg=window._shareSvg||$('share-preview').querySelector('svg');
+  const proceed=dataUrl=>{
+    const finish=()=>{
+      if(navigator.share){
+        navigator.share({title:'百锻兵器谱 · 战报',text:text}).catch(()=>{
+          toast('已取消系统分享，可改用「下载图片」');
+        });
+      }else{
+        if(dataUrl)downloadPng(dataUrl,'百锻兵器谱-战报.png');
+        toast('此设备不支持系统分享，已尝试下载图片并复制文案');
+        copyText(text);
+      }
+    };
+    if(navigator.canShare){
+      try{
+        if(dataUrl){
+          const bin=atob(dataUrl.split(',')[1]);
+          const arr=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+          const f=new File([arr],'百锻兵器谱-战报.png',{type:'image/png'});
+          if(navigator.canShare({files:[f]})){
+            navigator.share({files:[f],title:'百锻兵器谱 · 战报',text:text})
+              .then(()=>{}).catch(()=>{if(dataUrl)downloadPng(dataUrl,'百锻兵器谱-战报.png');copyText(text);});
+            return;
+          }
+        }
+      }catch(e){}
+    }
+    finish();
+  };
+  if(sharePng)proceed(sharePng);
+  else if(svg)svgToPng(svg,u=>{sharePng=u;proceed(u);});
+  else proceed('');
+}
+function copyText(t){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(()=>toast('战报文案已复制')).catch(()=>fallbackCopy(t));
+      return;
+    }
+  }catch(e){}
+  fallbackCopy(t);
+}
+function fallbackCopy(t){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=t;
+    ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();
+    const ok=document.execCommand('copy');
+    if(ta.parentNode)ta.parentNode.removeChild(ta);
+    toast(ok?'战报文案已复制':'复制失败，请手动截图分享');
+  }catch(e){toast('复制失败，请长按图片保存后分享');}
+}
+
+/* SECTION: modal & screens */
+function showModal(id){
+  if(boonPending&&id!=='boon')return;
+  const m=$('modal-'+id);
+  if(!m)return;
+  const prev=document.activeElement;
+  closeModals();
+  lastFocus=prev;
+  m.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  pauseRhythm();
+  m.setAttribute('role','dialog');
+  m.setAttribute('aria-modal','true');
+  const h=m.querySelector('h2');
+  if(h&&!m.getAttribute('aria-label'))m.setAttribute('aria-label',h.textContent);
+  const inner=m.querySelector('.modal-inner');
+  if(inner){
+    if(!inner.hasAttribute('tabindex'))inner.setAttribute('tabindex','-1');
+    try{inner.focus({preventScroll:true});}catch(e){try{inner.focus();}catch(e2){}}
+  }
+}
+function closeModals(){
+  if(boonPending){
+    const b=$('modal-boon');
+    if(b)b.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    return;
+  }
+  const ms=document.querySelectorAll('.modal');
+  let confirmOpen=false;
+  for(let i=0;i<ms.length;i++){
+    if(ms[i].id==='modal-confirm'&&!ms[i].classList.contains('hidden'))confirmOpen=true;
+    ms[i].classList.add('hidden');
+  }
+  if(confirmOpen)confirmCb=null;
+  document.body.classList.remove('modal-open');
+  const back=lastFocus;
+  lastFocus=null;
+  if(back&&back.focus&&document.contains(back)){
+    try{back.focus({preventScroll:true});}catch(e){}
+  }
+  syncRhythm();
+  setTimeout(pumpTips,120);
+}
+function anyModal(){
+  const ms=document.querySelectorAll('.modal');
+  for(let i=0;i<ms.length;i++)if(!ms[i].classList.contains('hidden'))return true;
+  return false;
+}
+function askConfirm(title,msg,okText,cb){
+  $('confirm-title').textContent=title||'请确认';
+  $('confirm-msg').textContent=msg;
+  $('btn-confirm-ok').textContent=okText||'确定';
+  confirmCb=cb;
+  showModal('confirm');
+}
+function showKit(id){
+  if(['bag','boons','log'].indexOf(id)<0)return;
+  const pane=$('kit-'+id);
+  const open=!pane.classList.contains('active');
+  document.querySelectorAll('.kit-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.kit-pane').forEach(p=>p.classList.remove('active'));
+  if(open){
+    pane.classList.add('active');
+    const tab=document.querySelector('.kit-tab[data-kit="'+id+'"]');
+    if(tab)tab.classList.add('active');
+    if(id==='boons')featureTip('boons','本器铭文','入神结束会三选一。铭文只刻在当前兵器上；换胚子、碎刀或交付后就会消失。','forge');
+    if(id==='log')featureTip('log','炉边记事','这里记录最近 5 条锻造事件，方便回看失败、入库和交付。','forge');
+  }
+}
+function showPage(id){
+  if(!PAGES[id])id='forge';
+  Object.keys(PAGES).forEach(k=>{
+    const el=$('page-'+k);
+    if(el)el.classList.toggle('active',k===id);
+  });
+  document.querySelectorAll('#game-tabs .gtab').forEach(b=>b.classList.toggle('active',b.getAttribute('data-page')===id));
+  if(id==='codex')renderCodex();
+  if(id==='shop')renderShop();
+  if(id==='storage')renderStorage();
+  if(id==='items')renderItems();
+  if(id==='blanks')renderBlanks();
+  if(PAGE_TIPS[id])featureTip('page-'+id,PAGE_TIPS[id][0],PAGE_TIPS[id][1],id);
+  pumpTips();
+  if(id==='forge')syncRhythm();else pauseRhythm();
+  scrollTop();
+}
+function gotoGame(){
+  $('scr-title').classList.remove('active');
+  $('scr-rank').classList.remove('active');
+  $('scr-game').classList.add('active');
+  showPage('forge');
+  if(S.cur)startRhythm();else{resetZone();applyZone();}
+  renderAll();
+  scrollTop();
+  setTimeout(scrollTop,120);
+  pumpTips();
+}
+function goTitle(){
+  boonQueued=false;boonPending=false;
+  hideTip();
+  closeModals();stopRhythm();
+  $('scr-game').classList.remove('active');
+  $('scr-rank').classList.remove('active');
+  $('scr-title').classList.add('active');
+  renderTitle();
+  scrollTop();
+  setTimeout(scrollTop,120);
+}
+function goRank(){
+  rankFromGame=$('scr-game').classList.contains('active');
+  boonQueued=false;boonPending=false;
+  closeModals();stopRhythm();
+  $('scr-title').classList.remove('active');
+  $('scr-game').classList.remove('active');
+  $('scr-rank').classList.add('active');
+  renderRank();
+  featureTip('rank','兵器榜','每交付一把兵器即可起名上榜；按单件兵器估值排序，只显示前 100。','rank');
+  scrollTop();
+  setTimeout(scrollTop,120);
+  pumpTips();
+}
+function resetGame(silent,keepRanks){
+  const ranks=keepRanks===false?[]:S.ranks;
+  const nm=S.name;
+  S=newState();
+  S.ranks=ranks;S.name=nm;
+  shownValue=0;boonPending=false;boonQueued=false;
+  save();closeModals();stopRhythm();goTitle();
+  if(!silent)toast('存档已重置');
+}
+
+/* SECTION: story */
+let storyStep=0;
+function openStory(){
+  storyStep=0;
+  renderStory();
+  showModal('story');
+}
+function renderStory(){
+  const s=STORY[storyStep];
+  $('story-kicker').textContent=s.ops?'序章 · 操作':'序章 · '+String(storyStep+1).padStart(2,'0');
+  $('story-title').textContent=s.t;
+  $('story-text').textContent=s.x;
+  const dots=$('story-dots');
+  clear(dots);
+  STORY.forEach((_,i)=>{
+    const d=txt('span','story-dot'+(i===storyStep?' active':'')+(i<storyStep?' done':''));
+    dots.appendChild(d);
+  });
+  const box=$('story-stats');
+  clear(box);
+  box.className=s.ops?'story-ops':'stats';
+  box.style.display=s.ops?'block':'none';
+  if(s.ops){
+    const ol=txt('ol','steps');
+    s.ops.forEach(o=>{
+      const li=txt('li');
+      li.appendChild(txt('b',null,o[0]));
+      li.appendChild(txt('span',null,'：'+o[1]));
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+  }
+  $('btn-story-next').textContent=storyStep===STORY.length-1?'开炉':'继续';
+}
+
+/* SECTION: gameover */
+function gameOver(){
+  $('over-title').textContent='炉火熄灭';
+  $('over-desc').textContent='三次违约，炉火熄灭。称号：'+rankTitle(S.day)+'。';
+  $('over-day').textContent=S.day;
+  $('over-best').textContent='+'+S.best;
+  $('over-total').textContent=fmtC(S.total);
+  $('over-deliver').textContent=S.delivered;
+  $('over-break').textContent=S.breaks;
+  $('over-precise').textContent=S.preciseHits;
+  $('over-boons').textContent=(S.lastRun&&S.lastRun.boons)||boonCount();
+  if(!S.lastRun)S.lastRun={day:S.day,best:S.best,total:S.total,delivered:S.delivered,
+    breaks:S.breaks,precise:S.preciseHits,hits:S.totalHits,boons:boonCount(),
+    weapon:S.cur?findW(S.cur.id).name:'—',weaponId:S.cur?S.cur.id:'',level:S.best,ts:Date.now()};
+  stopRhythm();
+  showModal('over');
+  A.bad();
+}
+
+/* SECTION: boot */
+function bindUI(){
+  $('btn-start').addEventListener('click',()=>{
+    if(S.over){
+      const ranks=S.ranks,nm=S.name;
+      S=newState();S.ranks=ranks;S.name=nm;S.tut=true;S.story=true;save();
+    }
+    gotoGame();
+    if(!S.story){
+      S.story=true;save();
+      setTimeout(openStory,260);
+    }
+  });
+  $('btn-story-next').addEventListener('click',()=>{
+    storyStep++;
+    A.ui();
+    if(storyStep>=STORY.length){
+      S.story=true;S.tut=true;save();
+      closeModals();
+    }else renderStory();
+  });
+  $('btn-story-skip').addEventListener('click',()=>{
+    S.story=true;S.tut=true;save();
+    closeModals();
+    toast('序章已跳过');
+  });
+  $('btn-tip-ok').addEventListener('click',closeTip);
+  $('btn-sound').addEventListener('click',toggleSound);
+  $('btn-reset-title').addEventListener('click',()=>
+    askConfirm('重置存档','会清空存档的全部对局进度。排行榜记录可保留，是否连榜单一起清空？',
+      '只清进度',()=>{
+        resetGame();
+        toast('对局进度已重置，排行榜保留');
+      }));
+  $('btn-hammer').addEventListener('click',hammer);
+  $('btn-deliver').addEventListener('click',deliver);
+  $('btn-shop-close').addEventListener('click',()=>showPage('forge'));
+  $('btn-codex-close').addEventListener('click',()=>showPage('forge'));
+  document.querySelectorAll('#game-tabs .gtab').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const p=b.getAttribute('data-page');
+      if(p==='rank'){goRank();return;}
+      if(p==='shop'){openShop();return;}
+      showPage(p);
+    });
+  });
+  document.querySelectorAll('.kit-tab').forEach(b=>{
+    b.addEventListener('click',()=>showKit(b.getAttribute('data-kit')));
+  });
+  $('btn-salvage-all').addEventListener('click',salvageAll);
+  $('btn-rank-title').addEventListener('click',goRank);
+  $('btn-rank-back').addEventListener('click',()=>{
+    if(S.over)goTitle();
+    else if(rankFromGame)gotoGame();
+    else if(S.cur||S.day>1)gotoGame();
+    else goTitle();
+  });
+  $('btn-share').addEventListener('click',()=>{
+    if(!lastRankId&&!S.ranks.length&&!S.lastRun){
+      toast('先交付一把兵器，再来生成战报');
+      return;
+    }
+    let rec=null,idx=-1;
+    if(lastRankId){
+      idx=S.ranks.findIndex(r=>r.id===lastRankId);
+      if(idx>=0)rec=S.ranks[idx];
+    }
+    if(!rec&&S.ranks.length){rec=S.ranks[0];idx=0;}
+    if(!rec)rec=S.lastRun||currentRunRec();
+    openShare(rec,idx);
+  });
+  $('btn-share-dl').addEventListener('click',()=>{
+    const svg=window._shareSvg;
+    if(!svg){toast('请先生成战报');return;}
+    const save=u=>{
+      if(u){downloadPng(u,'百锻兵器谱-战报.png');toast('图片已开始下载');}
+      else if(shareDataUrl){downloadPng(shareDataUrl,'百锻兵器谱-战报.svg');toast('已下载 SVG 战报');}
+      else toast('此浏览器不支持导出图片，请长按预览图保存');
+    };
+    if(sharePng)save(sharePng);
+    else svgToPng(svg,u=>{if(u)sharePng=u;save(u);});
+  });
+  $('btn-share-sys').addEventListener('click',()=>{
+    if(!window._shareSvg){toast('请先生成战报');return;}
+    systemShare(window._shareRec,window._shareIdx);
+  });
+  $('btn-share-copy').addEventListener('click',()=>{
+    copyText(shareText(window._shareRec||{},window._shareIdx));
+  });
+  $('btn-share-close').addEventListener('click',closeModals);
+  $('btn-home').addEventListener('click',goTitle);
+  $('btn-again').addEventListener('click',()=>{
+    const ranks=S.ranks,nm=S.name;
+    S=newState();S.ranks=ranks;S.name=nm;S.tut=true;S.story=true;save();
+    closeModals();gotoGame();toast('新的一炉已点燃');
+  });
+  $('btn-over-home').addEventListener('click',()=>{closeModals();goTitle();});
+  $('btn-rank-name-save').addEventListener('click',saveRankName);
+  $('btn-rank-name-skip').addEventListener('click',skipRankName);
+  $('rank-name-input').addEventListener('keydown',e=>{
+    if(e.key==='Enter')saveRankName();
+  });
+  $('btn-confirm-ok').addEventListener('click',()=>{const cb=confirmCb;confirmCb=null;closeModals();if(cb)cb();});
+  $('btn-confirm-no').addEventListener('click',()=>{confirmCb=null;closeModals();});
+  document.addEventListener('keydown',e=>{
+    if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+      if(e.key==='Escape')e.target.blur();
+      return;
+    }
+    const k=(e.key||'').toLowerCase();
+    if(k==='escape'){
+      if(anyModal()){closeModals();return;}
+      if($('scr-game').classList.contains('active')&&!$('page-forge').classList.contains('active')){
+        showPage('forge');return;
+      }
+      return;
+    }
+    if(anyModal())return;
+    if(boonQueued)return;
+    if($('scr-rank').classList.contains('active')){
+      if(k==='enter'||k===' ')$('btn-rank-back').click();
+      return;
+    }
+    if(!$('scr-game').classList.contains('active')){
+      if(k==='enter'||k===' ')$('btn-start').click();
+      return;
+    }
+    if(!$('page-forge').classList.contains('active')){
+      if(k==='escape')showPage('forge');
+      return;
+    }
+    if(k===' '||k==='1'){e.preventDefault();hammer();}
+    else if(k==='2')deliver();
+    else if(k==='s')openShop();
+    else if(k==='c')openCodex();
+    else if(k==='r')goRank();
+    else if(k==='m')toggleSound();
+  });
+  document.addEventListener('pointerdown',()=>{A.ensure();},{once:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)pauseRhythm();
+    else syncRhythm();
+  });
+  document.querySelectorAll('.modal[data-dismiss]').forEach(m=>{
+    m.addEventListener('click',e=>{if(e.target===m)closeModals();});
+  });
+  document.querySelectorAll('.modal').forEach(m=>{
+    m.setAttribute('role','dialog');
+    m.setAttribute('aria-modal','true');
+  });
+}
+function updateSoundBtn(){
+  const b=$('btn-sound');
+  if(!b)return;
+  clear(b);
+  b.appendChild(icon(S.sound?'sound':'mute'));
+  b.setAttribute('aria-pressed',S.sound?'false':'true');
+  b.setAttribute('aria-label',S.sound?'关闭音效':'开启音效');
+  b.title=S.sound?'音效：开':'音效：关';
+}
+function toggleSound(){
+  S.sound=!S.sound;
+  save();updateSoundBtn();
+  if(S.sound)A.ui();
+  toast(S.sound?'音效已开启':'音效已关闭');
+}
+initHud();
+initProbLegend();
+updateSoundBtn();
+(function(){
+  const hb=$('btn-home');
+  if(hb){clear(hb);hb.appendChild(icon('home'));}
+})();
+bindUI();
+renderTitle();
+renderAll();
+syncRhythm();
+</script>
+</body>
+</html>
